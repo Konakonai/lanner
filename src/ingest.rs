@@ -15,18 +15,17 @@ use rusqlite::{Connection, params};
 
 use crate::model::{Agent, Call, FileParse, QuotaWindow, SessionMeta};
 use crate::pricing::Catalog;
-use crate::sources::{self, PARSER_VERSION, Source, SourceFile};
+use crate::sources::{self, PARSER_VERSION, SourceFile};
 
 pub type SessionKey = (Agent, String);
 
 #[derive(Clone, Debug, Default)]
 pub struct ScanStats {
-    #[allow(dead_code)] // shown by KESTREL_DEBUG through Debug
+    #[allow(dead_code)] // shown by LANNER_DEBUG through Debug
     pub files: usize,
     pub parsed: usize,
     pub calls: usize,
     pub duplicates: usize,
-    pub gateway_merged: usize,
     pub millis: u128,
 }
 
@@ -66,21 +65,20 @@ pub struct Engine {
     home: PathBuf,
     db: Option<Connection>,
     files: HashMap<PathBuf, Entry>,
-    include_magpie: bool,
     index: Vec<SessionMeta>,
     index_at: Option<Instant>,
 }
 
 impl Engine {
-    pub fn open(home: &Path, cache_dir: &Path, include_magpie: bool) -> Engine {
+    pub fn open(home: &Path, cache_dir: &Path) -> Engine {
         let db = fs::create_dir_all(cache_dir).ok().and_then(|_| open_db(&cache_dir.join("files.sqlite")).ok());
-        Engine { home: home.to_path_buf(), db, files: HashMap::new(), include_magpie, index: Vec::new(), index_at: None }
+        Engine { home: home.to_path_buf(), db, files: HashMap::new(), index: Vec::new(), index_at: None }
     }
 
     /// Rescans everything, reusing cached parses for unchanged files.
     pub fn full_scan(&mut self) -> ScanStats {
         let t0 = Instant::now();
-        let found = sources::discover(&self.home, self.include_magpie);
+        let found = sources::discover(&self.home);
         let cached = self.load_cache();
         let mut stats = ScanStats { files: found.len(), ..Default::default() };
 
@@ -187,7 +185,6 @@ impl Engine {
     pub fn build(&self, catalog: &Catalog) -> Dataset {
         let t0 = Instant::now();
         let mut direct: Vec<&Call> = Vec::new();
-        let mut gateway: Vec<&Call> = Vec::new();
         let mut sessions: HashMap<SessionKey, SessionMeta> = HashMap::new();
         let mut quotas: Vec<QuotaWindow> = Vec::new();
         let mut model_names: HashMap<&str, &str> = HashMap::new();
@@ -196,8 +193,7 @@ impl Engine {
             for (placeholder, name) in &e.parse.model_names {
                 model_names.insert(placeholder, name);
             }
-            let into = if e.file.source == Source::Magpie { &mut gateway } else { &mut direct };
-            into.extend(e.parse.calls.iter());
+            direct.extend(e.parse.calls.iter());
             for m in &e.parse.sessions {
                 if let Some(agent) = m.agent {
                     merge_meta(sessions.entry((agent, m.id.clone())).or_default(), m);
@@ -242,37 +238,6 @@ impl Engine {
                         out[i] = c.clone();
                     }
                 }
-            }
-        }
-
-        // Gateway rows: lend measured timing to the agent's own record, then drop.
-        let mut by_response: HashMap<String, usize> = HashMap::new();
-        let mut by_sig: HashMap<(u64, u64, u64), Vec<usize>> = HashMap::new();
-        for (i, c) in out.iter().enumerate() {
-            if let Some(r) = &c.response_id {
-                by_response.insert(r.clone(), i);
-            }
-            by_sig.entry((c.tokens.input, c.tokens.output, c.tokens.cache_read)).or_default().push(i);
-        }
-        for g in gateway {
-            let hit = g.response_id.as_ref().and_then(|r| by_response.get(r).copied()).or_else(|| {
-                by_sig
-                    .get(&(g.tokens.input, g.tokens.output, g.tokens.cache_read))?
-                    .iter()
-                    .copied()
-                    .find(|&i| (out[i].ts - g.ts).abs() <= 15_000)
-            });
-            match hit {
-                Some(i) => {
-                    stats.gateway_merged += 1;
-                    let c = &mut out[i];
-                    if c.ttft_ms.is_none() && g.ttft_ms.is_some() {
-                        c.ttft_ms = g.ttft_ms;
-                        c.duration_ms = g.duration_ms;
-                        c.decode = g.decode;
-                    }
-                }
-                None => out.push(g.clone()),
             }
         }
 

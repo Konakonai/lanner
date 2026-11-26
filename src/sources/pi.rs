@@ -114,7 +114,6 @@ pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
             // No TTFT, so the decode window includes prefill: a lower bound on speed.
             decode: duration.map(|d| (u.output.min(u32::MAX as u64) as u32, d)),
             reported_usd: u.cost.map(|c| c.total).filter(|c| *c > 0.0),
-            response_id: msg.response_id,
             calls: 1,
             ..Default::default()
         });

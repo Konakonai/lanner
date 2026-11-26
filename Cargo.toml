@@ -1,9 +1,13 @@
 [package]
-name = "kestrel"
+name = "lanner"
 version = "0.1.0"
 edition = "2024"
 description = "Token usage, cost, speed and quota for local AI coding agents"
-license = "MIT"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Konakonai/lanner"
+readme = "README.md"
+keywords = ["ai", "claude", "codex", "tokens", "gtk"]
+categories = ["development-tools", "visualization"]
 
 [dependencies]
 adw = { package = "libadwaita", version = "0.9", features = ["v1_8"] }

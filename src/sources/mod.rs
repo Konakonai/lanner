@@ -7,7 +7,6 @@ pub mod antigravity;
 pub mod claude;
 pub mod codex;
 pub mod grok;
-pub mod magpie;
 pub mod pi;
 mod proto;
 
@@ -19,7 +18,7 @@ use std::time::UNIX_EPOCH;
 use crate::model::FileParse;
 
 /// Bump when any parser changes, so cached parses are rebuilt.
-pub const PARSER_VERSION: u32 = 10;
+pub const PARSER_VERSION: u32 = 11;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Source {
@@ -28,7 +27,6 @@ pub enum Source {
     Antigravity,
     Pi,
     Grok,
-    Magpie,
 }
 
 impl Source {
@@ -39,7 +37,6 @@ impl Source {
             Source::Antigravity => "antigravity",
             Source::Pi => "pi",
             Source::Grok => "grok",
-            Source::Magpie => "magpie",
         }
     }
 }
@@ -61,7 +58,6 @@ impl SourceFile {
             Source::Antigravity => antigravity::parse(&self.path),
             Source::Pi => pi::parse(&self.path),
             Source::Grok => grok::parse(&self.path),
-            Source::Magpie => magpie::parse(&self.path),
         };
         res.unwrap_or_default()
     }
@@ -115,7 +111,6 @@ pub fn classify(path: &Path, source: Source) -> Option<SourceFile> {
         Source::Codex => name.ends_with(".jsonl") || name.ends_with(".jsonl.zst"),
         Source::Grok => name == "updates.jsonl",
         Source::Antigravity => name.ends_with(".db"),
-        Source::Magpie => name == "usage.jsonl",
     };
     if !ok {
         return None;
@@ -142,17 +137,10 @@ fn mtime(meta: &fs::Metadata) -> i64 {
 }
 
 /// Finds every parseable file.
-pub fn discover(home: &Path, include_magpie: bool) -> Vec<SourceFile> {
+pub fn discover(home: &Path) -> Vec<SourceFile> {
     let mut files = Vec::new();
     for (root, source) in roots(home) {
         collect(&root, source, &mut files, 6);
-    }
-    if include_magpie {
-        for p in [home.join(".config/magpie/usage.jsonl"), home.join(".local/share/magpie/usage.jsonl")] {
-            if let Some(f) = classify(&p, Source::Magpie) {
-                files.push(f);
-            }
-        }
     }
     files
 }

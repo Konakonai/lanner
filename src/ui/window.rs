@@ -78,7 +78,7 @@ impl Window {
         menu.append_section(None, &section);
         let section = gio::Menu::new();
         section.append(Some("Keyboard Shortcuts"), Some("win.shortcuts"));
-        section.append(Some("About Kestrel"), Some("win.about"));
+        section.append(Some("About Lanner"), Some("win.about"));
         menu.append_section(None, &section);
         let menu_button =
             gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main Menu").build();
@@ -101,7 +101,7 @@ impl Window {
 
         let win = adw::ApplicationWindow::builder()
             .application(app)
-            .title("Kestrel")
+            .title("Lanner")
             .icon_name(APP_ID)
             .default_width(1280)
             .default_height(880)
@@ -371,12 +371,14 @@ impl Window {
 
 fn about() -> adw::AboutDialog {
     adw::AboutDialog::builder()
-        .application_name("Kestrel")
+        .application_name("Lanner")
         .application_icon(APP_ID)
         .version(env!("CARGO_PKG_VERSION"))
         .developer_name("Konakonai")
-        .comments("Watches your AI coding agents: what they cost, how fast they answer, and where the tokens go. Reads local logs from Claude Code, Codex, Antigravity, Grok, Pi and Magpie; nothing leaves your machine except price list downloads.")
-        .website("https://github.com/Konakonai/lilya-tools")
+        .comments("Watches your AI coding agents: what they cost, how fast they answer, and where the tokens go. Reads local logs from Claude Code, Codex, Antigravity, Grok and Pi; nothing leaves your machine except price list downloads.")
+        .website("https://github.com/Konakonai/lanner")
+        .issue_url("https://github.com/Konakonai/lanner/issues")
+        .license_type(gtk::License::Gpl30)
         .build()
 }
 

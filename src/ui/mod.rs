@@ -31,7 +31,7 @@ use crate::model::Agent;
 use crate::pricing::Catalog;
 use crate::sources;
 
-pub const APP_ID: &str = "io.github.konakonai.Kestrel";
+pub const APP_ID: &str = "io.github.konakonai.Lanner";
 
 pub enum ToWorker {
     Files(Vec<PathBuf>),
@@ -87,14 +87,14 @@ impl Ctx {
     }
 }
 
-pub fn run(paths: Paths, catalog: Catalog, magpie: bool) -> std::process::ExitCode {
+pub fn run(paths: Paths, catalog: Catalog) -> std::process::ExitCode {
     // Single instance: launching again raises the existing window instead of
     // starting a second log scanner.
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_startup(|_| load_css());
     app.connect_activate(move |app| match app.active_window() {
         Some(w) => w.present(),
-        None => activate(app, &paths, catalog.clone(), magpie),
+        None => activate(app, &paths, catalog.clone()),
     });
     // Arguments were already parsed by clap.
     let code = app.run_with_args::<&str>(&[]);
@@ -109,7 +109,7 @@ fn load_css() {
     }
 }
 
-fn activate(app: &adw::Application, paths: &Paths, catalog: Catalog, magpie: bool) {
+fn activate(app: &adw::Application, paths: &Paths, catalog: Catalog) {
     let (to_worker, worker_rx) = mpsc::channel::<ToWorker>();
     let (to_ui, ui_rx) = async_channel::unbounded::<ToUi>();
 
@@ -123,7 +123,7 @@ fn activate(app: &adw::Application, paths: &Paths, catalog: Catalog, magpie: boo
     *ctx.nav.borrow_mut() = Some(win.clone());
     win.win.present();
 
-    spawn_worker(paths, catalog, magpie, to_worker, worker_rx, to_ui);
+    spawn_worker(paths, catalog, to_worker, worker_rx, to_ui);
 
     let ctx2 = ctx.clone();
     glib::spawn_future_local(async move {
@@ -154,10 +154,10 @@ fn activate(app: &adw::Application, paths: &Paths, catalog: Catalog, magpie: boo
     });
 }
 
-/// `KESTREL_OPEN` jumps to a view once data is loaded, for screenshots and
+/// `LANNER_OPEN` jumps to a view once data is loaded, for screenshots and
 /// testing: a page name, `day:YYYY-MM-DD`, `session:<agent>:<id>` or `prices`.
 fn open_from_env(ctx: &Rc<Ctx>) {
-    let Ok(target) = std::env::var("KESTREL_OPEN") else { return };
+    let Ok(target) = std::env::var("LANNER_OPEN") else { return };
     let Some(w) = ctx.window() else { return };
     match target.split_once(':') {
         Some(("day", d)) => {
@@ -178,7 +178,6 @@ fn open_from_env(ctx: &Rc<Ctx>) {
 fn spawn_worker(
     paths: &Paths,
     catalog: Catalog,
-    magpie: bool,
     to_self: mpsc::Sender<ToWorker>,
     rx: mpsc::Receiver<ToWorker>,
     ui: async_channel::Sender<ToUi>,
@@ -186,12 +185,12 @@ fn spawn_worker(
     let home = paths.home.clone();
     let cache = paths.cache.clone();
     std::thread::Builder::new()
-        .name("kestrel-ingest".into())
+        .name("lanner-ingest".into())
         .spawn(move || {
             let send = |m: ToUi| {
                 let _ = ui.send_blocking(m);
             };
-            let mut engine = Engine::open(&home, &cache, magpie);
+            let mut engine = Engine::open(&home, &cache);
             send(ToUi::Busy(Some("Reading agent logs…".into())));
             engine.full_scan();
             send(ToUi::Data(engine.build(&catalog)));

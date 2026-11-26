@@ -218,7 +218,6 @@ pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
                 duration_ms: clamp_ms(api_ms),
                 decode,
                 reported_usd: (ticks > 0).then(|| ticks as f64 / 1e10),
-                response_id: None,
                 calls: mu.model_calls.max(1),
                 ..Default::default()
             });

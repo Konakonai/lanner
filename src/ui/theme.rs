@@ -38,7 +38,6 @@ pub fn agent_color(a: Agent) -> Rgb {
         Agent::Codex => (0x179299, 0x94e2d5),
         Agent::Grok => (0xd658a6, 0xf5c2e7),
         Agent::Pi => (0xdf8e1d, 0xf9e2af),
-        Agent::Magpie => (0x8c8fa1, 0x9399b2),
     };
     Rgb::hex(if dark { d } else { l })
 }

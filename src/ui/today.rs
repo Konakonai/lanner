@@ -455,7 +455,7 @@ fn timeline_data(calls: &[Call], sessions: &[SessionRow], day: NaiveDate, now: i
     }
     let bucket_ms = if end - start > 12 * HOUR { 15 * 60_000 } else { 10 * 60_000 };
     let n = ((end - start + bucket_ms - 1) / bucket_ms) as usize;
-    let mut buckets = vec![[0.0; 6]; n];
+    let mut buckets = vec![[0.0; Agent::ALL.len()]; n];
     let mut usd = vec![0.0; n];
     for c in calls {
         if c.ts < start {

@@ -181,7 +181,6 @@ pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
                     duration_ms: start.and_then(|s| clamp_ms(ts - s)),
                     decode: None,
                     reported_usd: None,
-                    response_id: rid,
                     calls: 1,
                     ..Default::default()
                 });
@@ -240,7 +239,6 @@ pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
                         duration_ms: None,
                         decode: None,
                         reported_usd: None,
-                        response_id: None,
                         calls: 1,
                         ..Default::default()
                     });

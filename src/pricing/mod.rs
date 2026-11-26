@@ -1,5 +1,5 @@
 //! Live model prices from models.dev (OpenRouter as fallback), cached on disk,
-//! plus user aliases and overrides from `~/.config/kestrel/prices.toml`.
+//! plus user aliases and overrides from `~/.config/lanner/prices.toml`.
 
 pub mod normalize;
 
@@ -200,7 +200,7 @@ impl Catalog {
             fs::create_dir_all(dir)?;
         }
         let header =
-            "# Kestrel price overrides.\n# [alias] maps a model id to a catalog id; [model.\"id\"] sets USD per million tokens.\n\n";
+            "# Lanner price overrides.\n# [alias] maps a model id to a catalog id; [model.\"id\"] sets USD per million tokens.\n\n";
         let body = toml::to_string_pretty(&doc)?;
         fs::write(&self.override_path, if text.trim().is_empty() { format!("{header}{body}") } else { body })?;
         self.reload_overrides();
@@ -342,7 +342,8 @@ fn resolve_in(g: &Inner, raw: &str, depth: u8) -> Resolution {
 }
 
 fn fetch_json(agent: &ureq::Agent, url: &str) -> anyhow::Result<Value> {
-    let mut resp = agent.get(url).header("User-Agent", "kestrel/0.1").call().with_context(|| format!("GET {url}"))?;
+    let mut resp =
+        agent.get(url).header("User-Agent", concat!("lanner/", env!("CARGO_PKG_VERSION"))).call().with_context(|| format!("GET {url}"))?;
     let bytes = resp.body_mut().with_config().limit(64 << 20).read_to_vec()?;
     let v: Value = serde_json::from_slice(&bytes)?;
     Ok(v)

@@ -30,7 +30,7 @@ pub struct Lane {
 pub struct Data {
     pub lanes: Vec<Lane>,
     /// Requests per bucket, by agent in `Agent::ALL` order.
-    pub buckets: Vec<[f64; 6]>,
+    pub buckets: Vec<[f64; Agent::ALL.len()]>,
     pub bucket_tips: Vec<String>,
     pub bucket_ms: i64,
     pub start: i64,

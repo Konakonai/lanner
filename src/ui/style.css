@@ -1,4 +1,4 @@
-/* Kestrel. Built on libadwaita's own colors so it follows the system theme. */
+/* Lanner. Built on libadwaita's own colors so it follows the system theme. */
 
 .page {
   padding: 26px 28px 36px 28px;
@@ -97,7 +97,6 @@
 .agent-codex { background-color: #179299; }
 .agent-grok { background-color: #d658a6; }
 .agent-pi { background-color: #df8e1d; }
-.agent-magpie { background-color: #8c8fa1; }
 
 @media (prefers-color-scheme: dark) {
   .agent-claude { background-color: #f2a27e; }
@@ -105,7 +104,6 @@
   .agent-codex { background-color: #94e2d5; }
   .agent-grok { background-color: #f5c2e7; }
   .agent-pi { background-color: #f9e2af; }
-  .agent-magpie { background-color: #9399b2; }
 }
 
 .live-pill {
@@ -126,10 +124,10 @@
 .live-dot.active {
   background-color: var(--accent-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-color) 22%, transparent);
-  animation: kestrel-pulse 1.8s ease-in-out infinite;
+  animation: lanner-pulse 1.8s ease-in-out infinite;
 }
 
-@keyframes kestrel-pulse {
+@keyframes lanner-pulse {
   0% { opacity: 1; }
   50% { opacity: 0.3; }
   100% { opacity: 1; }

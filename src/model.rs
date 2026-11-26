@@ -11,11 +11,10 @@ pub enum Agent {
     Antigravity,
     Pi,
     Grok,
-    Magpie,
 }
 
 impl Agent {
-    pub const ALL: [Agent; 6] = [Agent::Claude, Agent::Antigravity, Agent::Codex, Agent::Grok, Agent::Pi, Agent::Magpie];
+    pub const ALL: [Agent; 5] = [Agent::Claude, Agent::Antigravity, Agent::Codex, Agent::Grok, Agent::Pi];
 
     pub fn label(self) -> &'static str {
         match self {
@@ -24,7 +23,6 @@ impl Agent {
             Agent::Antigravity => "Antigravity",
             Agent::Pi => "Pi",
             Agent::Grok => "Grok",
-            Agent::Magpie => "Magpie",
         }
     }
 
@@ -35,7 +33,6 @@ impl Agent {
             Agent::Antigravity => "antigravity",
             Agent::Pi => "pi",
             Agent::Grok => "grok",
-            Agent::Magpie => "magpie",
         }
     }
 
@@ -119,9 +116,6 @@ pub struct Call {
     /// Cost the agent itself recorded, used when the model has no catalog price.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reported_usd: Option<f64>,
-    /// Upstream response id, for cross-source deduplication.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub response_id: Option<String>,
     /// Number of model calls folded into this record (Grok reports per turn).
     #[serde(default = "one", skip_serializing_if = "is_one")]
     pub calls: u32,

@@ -83,7 +83,7 @@ pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
     }
 
     let t = &total.tokens;
-    println!("\x1b[1mKestrel\x1b[0m · {label} · {} requests · {} tokens\n", format::count(total.requests), format::tokens(t.total()));
+    println!("\x1b[1mLanner\x1b[0m · {label} · {} requests · {} tokens\n", format::count(total.requests), format::tokens(t.total()));
     println!("  Cost   \x1b[1m{}\x1b[0m   (cache saved {})", format::usd_exact(total.usd), format::usd(total.saved));
     println!(
         "  Tokens input {} · output {} · cache read {} · cache write {}{}",

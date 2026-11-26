@@ -214,7 +214,6 @@ pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
             duration_ms: duration,
             decode,
             reported_usd: None,
-            response_id: s.response_id.clone(),
             calls: 1,
             ..Default::default()
         };

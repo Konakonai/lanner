@@ -12,13 +12,10 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "kestrel", version, about = "Token usage, cost, speed and quota for local AI coding agents")]
+#[command(name = "lanner", version, about = "Token usage, cost, speed and quota for local AI coding agents")]
 struct Args {
     #[command(subcommand)]
     cmd: Option<Cmd>,
-    /// Leave out the historical Magpie gateway log.
-    #[arg(long, global = true)]
-    no_magpie: bool,
 }
 
 #[derive(Subcommand)]
@@ -48,8 +45,8 @@ impl Paths {
     fn new() -> Paths {
         let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
         Paths {
-            cache: dirs::cache_dir().unwrap_or_else(|| home.join(".cache")).join("kestrel"),
-            config: dirs::config_dir().unwrap_or_else(|| home.join(".config")).join("kestrel"),
+            cache: dirs::cache_dir().unwrap_or_else(|| home.join(".cache")).join("lanner"),
+            config: dirs::config_dir().unwrap_or_else(|| home.join(".config")).join("lanner"),
             home,
         }
     }
@@ -60,7 +57,7 @@ fn main() -> std::process::ExitCode {
     let paths = Paths::new();
     let catalog = pricing::Catalog::open(&paths.cache, &paths.config);
     match args.cmd {
-        None => ui::run(paths, catalog, !args.no_magpie),
+        None => ui::run(paths, catalog),
         Some(Cmd::Prices) => match catalog.refresh() {
             Ok(n) => {
                 println!("{n} models priced");
@@ -77,10 +74,10 @@ fn main() -> std::process::ExitCode {
             {
                 eprintln!("warning: price refresh failed: {e:#}");
             }
-            let mut engine = ingest::Engine::open(&paths.home, &paths.cache, !args.no_magpie);
+            let mut engine = ingest::Engine::open(&paths.home, &paths.cache);
             let scan = engine.full_scan();
             let ds = engine.build(&catalog);
-            if std::env::var_os("KESTREL_DEBUG").is_some() {
+            if std::env::var_os("LANNER_DEBUG").is_some() {
                 eprintln!("scan: {scan:?}\nbuild: {:?}", ds.stats);
             }
             match cmd {

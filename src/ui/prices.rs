@@ -12,7 +12,7 @@ use crate::format;
 use crate::model::Agent;
 use crate::pricing::Match;
 
-const TEMPLATE: &str = "# Kestrel price overrides.\n\
+const TEMPLATE: &str = "# Lanner price overrides.\n\
 # [alias] maps a model id to a catalog id; [model.\"id\"] sets USD per million tokens.\n\
 #\n\
 # [alias]\n\

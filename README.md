@@ -8,6 +8,19 @@ It updates live while the agents work.
 
 ![Today's cost, requests and sessions](data/screenshots/today.png)
 
+<table>
+  <tr>
+    <td><img src="data/screenshots/history.png" alt="Usage over time, by agent" /></td>
+    <td><img src="data/screenshots/models.png" alt="Speed and cost of each model" /></td>
+    <td><img src="data/screenshots/session.png" alt="One session, request by request" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>History &amp; heatmap</sub></td>
+    <td align="center"><sub>Model speed &amp; cost</sub></td>
+    <td align="center"><sub>Session breakdown</sub></td>
+  </tr>
+</table>
+
 ## Features
 
 - **Today**: cost, requests, tokens and cache hit rate, a timeline of every session, and the
@@ -49,6 +62,23 @@ Parsed logs are cached in `~/.cache/lanner`, so later starts only read what chan
 
 ## Install
 
+### Flatpak (any Linux distro)
+
+Download `lanner-x86_64.flatpak` from the [latest release](https://github.com/Konakonai/lanner/releases/latest)
+and install it:
+
+```sh
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user lanner-x86_64.flatpak
+```
+
+The Flatpak sandbox only requests read-only access to the default agent log directories. If you
+moved an agent's logs with an environment variable, grant read-only access to that path too:
+
+```sh
+flatpak override --user --filesystem=/path/to/logs:ro io.github.konakonai.Lanner
+```
+
 ### Nix
 
 ```sh
@@ -57,6 +87,14 @@ nix run github:Konakonai/lanner
 
 In a flake-based NixOS or Home Manager configuration, add the input and install
 `inputs.lanner.packages.${pkgs.stdenv.hostPlatform.system}.default`.
+
+### Arch Linux
+
+A ready-to-build `PKGBUILD` lives in [`packaging/aur/`](packaging/aur/PKGBUILD):
+
+```sh
+cd packaging/aur && makepkg -si
+```
 
 ### From source
 

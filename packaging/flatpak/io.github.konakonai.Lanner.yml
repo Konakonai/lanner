@@ -1,0 +1,44 @@
+id: io.github.konakonai.Lanner
+runtime: org.gnome.Platform
+runtime-version: '49'
+sdk: org.gnome.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: lanner
+
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # Needed only to fetch public model price lists from models.dev and OpenRouter.
+  - --share=network
+  # Read-only access to local AI coding agent logs (Lanner never writes to them).
+  - --filesystem=~/.claude:ro
+  - --filesystem=~/.config/claude:ro
+  - --filesystem=~/.config/Claude/local-agent-mode-sessions:ro
+  - --filesystem=~/.codex:ro
+  - --filesystem=~/.gemini:ro
+  - --filesystem=~/.config/antigravity:ro
+  - --filesystem=~/.pi/agent:ro
+  - --filesystem=~/.grok:ro
+
+build-options:
+  append-path: /usr/lib/sdk/rust-stable/bin
+  env:
+    CARGO_HOME: /run/build/lanner/cargo
+
+modules:
+  - name: lanner
+    buildsystem: simple
+    build-commands:
+      - cargo --offline build --release --locked
+      - install -Dm755 target/release/lanner /app/bin/lanner
+      - install -Dm644 data/io.github.konakonai.Lanner.desktop /app/share/applications/io.github.konakonai.Lanner.desktop
+      - install -Dm644 data/io.github.konakonai.Lanner.metainfo.xml /app/share/metainfo/io.github.konakonai.Lanner.metainfo.xml
+      - install -Dm644 data/io.github.konakonai.Lanner.svg /app/share/icons/hicolor/scalable/apps/io.github.konakonai.Lanner.svg
+    sources:
+      # Local checkout with pre-vendored crates (via `cargo vendor` in release CI).
+      # For Flathub submissions, replace with a tagged source archive + cargo-sources.json.
+      - type: dir
+        path: ../..

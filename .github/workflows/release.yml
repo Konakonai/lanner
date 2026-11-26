@@ -1,0 +1,105 @@
+name: Release Flatpak
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Existing release tag to build and attach the Flatpak bundle to (e.g. v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  flatpak:
+    name: Build x86_64 Flatpak bundle
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      options: --privileged
+
+    outputs:
+      tag: ${{ steps.tag.outputs.name }}
+
+    steps:
+      - name: Determine release tag
+        id: tag
+        run: |
+          if [ -n "${{ inputs.release_tag }}" ]; then
+            echo "name=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.name }}
+
+      - name: Ensure Flatpak manifest is present
+        run: |
+          if [ ! -f packaging/flatpak/io.github.konakonai.Lanner.yml ]; then
+            git fetch origin main --depth=1
+            git checkout FETCH_HEAD -- packaging/flatpak/io.github.konakonai.Lanner.yml
+          fi
+
+      - name: Install Rust SDK extension and vendor crates
+        run: |
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//25.08
+          CARGO_BIN="$(find /var/lib/flatpak /root/.local/share/flatpak -path '*rust-stable*25.08*/files/bin/cargo' -type f 2>/dev/null | head -n 1)"
+          test -x "$CARGO_BIN"
+          mkdir -p .cargo
+          "$CARGO_BIN" vendor --locked vendor > .cargo/config.toml
+
+      - name: Build Flatpak bundle
+        uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: lanner-x86_64.flatpak
+          manifest-path: packaging/flatpak/io.github.konakonai.Lanner.yml
+          cache: true
+
+      - name: Generate checksum
+        run: sha256sum lanner-x86_64.flatpak > lanner-x86_64.flatpak.sha256
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lanner-flatpak
+          path: |
+            lanner-x86_64.flatpak
+            lanner-x86_64.flatpak.sha256
+
+  publish:
+    name: Attach Flatpak bundle to GitHub Release
+    runs-on: ubuntu-latest
+    needs: flatpak
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: lanner-flatpak
+
+      - name: Upload assets to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.flatpak.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" \
+              lanner-x86_64.flatpak \
+              lanner-x86_64.flatpak.sha256 \
+              --repo "${{ github.repository }}" \
+              --clobber
+          else
+            gh release create "$TAG" \
+              lanner-x86_64.flatpak \
+              lanner-x86_64.flatpak.sha256 \
+              --repo "${{ github.repository }}" \
+              --title "Lanner ${TAG#v}" \
+              --generate-notes
+          fi

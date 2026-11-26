@@ -36,13 +36,14 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ steps.tag.outputs.name }}
 
       - name: Ensure Flatpak manifest is present
         run: |
           if [ ! -f packaging/flatpak/io.github.konakonai.Lanner.yml ]; then
+            git config --global --add safe.directory "$GITHUB_WORKSPACE"
             git fetch origin main --depth=1
             git checkout FETCH_HEAD -- packaging/flatpak/io.github.konakonai.Lanner.yml
           fi

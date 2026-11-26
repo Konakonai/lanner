@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.konakonai.Lanner</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>Lanner</name>
+  <summary>See what your AI coding agents cost</summary>
+  <developer id="io.github.konakonai">
+    <name>Konakonai</name>
+  </developer>
+
+  <description>
+    <p>
+      Lanner reads the logs that AI coding agents keep on your computer and shows where the tokens and the money go:
+      by day, by model, by project and by request.
+    </p>
+    <ul>
+      <li>Today at a glance: cost, requests, cache hits and a timeline of every session</li>
+      <li>History by day or week, with a heatmap, streaks and the projects and models that cost the most</li>
+      <li>Model speed: time to first token and output tokens per second</li>
+      <li>Each session request by request, with how much of its context came from the cache</li>
+      <li>Codex rate-limit windows and when they reset</li>
+      <li>Prices from models.dev and OpenRouter, including one-hour cache writes, with your own overrides</li>
+    </ul>
+    <p>
+      Lanner supports Claude Code, Codex, Antigravity, Grok Build and Pi, and updates live while they work.
+      Logs never leave your computer: the only network requests download public price lists.
+    </p>
+    <p>Lanner is not affiliated with Anthropic, OpenAI, Google or xAI.</p>
+  </description>
+
+  <launchable type="desktop-id">io.github.konakonai.Lanner.desktop</launchable>
+  <provides>
+    <binary>lanner</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/Konakonai/lanner</url>
+  <url type="bugtracker">https://github.com/Konakonai/lanner/issues</url>
+  <url type="vcs-browser">https://github.com/Konakonai/lanner</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/today.png</image>
+      <caption>Today's cost, requests and sessions</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/history.png</image>
+      <caption>Usage over time, by agent</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/models.png</image>
+      <caption>Speed and cost of each model</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/session.png</image>
+      <caption>One session, request by request</caption>
+    </screenshot>
+  </screenshots>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#d9cfff</color>
+    <color type="primary" scheme_preference="dark">#3a2a8c</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">380</display_length>
+  </requires>
+  <recommends>
+    <display_length compare="ge">760</display_length>
+  </recommends>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <releases>
+    <release version="0.1.0" date="2026-11-27">
+      <description>
+        <p>First release.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Name=Lanner
+GenericName=AI Agent Usage
+Comment=See what your AI coding agents cost and how fast they answer
+Exec=lanner
+Icon=io.github.konakonai.Lanner
+Terminal=false
+Type=Application
+Categories=Development;GTK;
+Keywords=AI;LLM;agent;Claude;Codex;Antigravity;Gemini;Grok;Pi;tokens;cost;usage;
+StartupNotify=true
+SingleMainWindow=true

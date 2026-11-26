@@ -5,6 +5,8 @@ mod ingest;
 mod model;
 mod pricing;
 mod sources;
+#[cfg(test)]
+mod tests;
 mod ui;
 
 use std::path::PathBuf;

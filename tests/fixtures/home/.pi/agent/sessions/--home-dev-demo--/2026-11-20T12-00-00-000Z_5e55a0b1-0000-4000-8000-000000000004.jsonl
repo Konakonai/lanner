@@ -1,0 +1,3 @@
+{"type":"session","version":3,"id":"5e55a0b1-0000-4000-8000-000000000004","timestamp":"2026-11-20T12:00:00.000Z","cwd":"/home/dev/demo"}
+{"type":"message","id":"m1","parentId":null,"timestamp":"2026-11-20T12:00:01.000Z","message":{"role":"user","content":[{"type":"text","text":"Hello"}]}}
+{"type":"message","id":"m2","parentId":"m1","timestamp":"2026-11-20T12:00:05.000Z","message":{"role":"assistant","model":"anthropic/claude-sonnet-5","responseId":"resp_pi_1","durationMs":4000,"thinkingLevel":"medium","usage":{"input":20,"output":300,"cacheRead":9000,"cacheWrite":500,"cost":{"total":0.0123}}}}

@@ -305,3 +305,23 @@ pub(crate) fn file_stem(path: &Path) -> String {
         _ => name.to_string(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn split_dirs_expands_home_and_skips_blanks() {
+        let home = Path::new("/home/dev");
+        assert_eq!(split_dirs(" ~/a, /b,, ~ ,", home), [home.join("a"), PathBuf::from("/b"), home.to_path_buf()]);
+    }
+
+    #[test]
+    fn roots_list_a_folder_once() {
+        let home = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/home");
+        let mut loc = Locations::under(&home);
+        loc.claude.push(home.join(".claude"));
+        let claude = loc.roots().into_iter().filter(|(_, s)| *s == Source::Claude).count();
+        assert_eq!(claude, 2, "~/.config/claude and ~/.claude, the repeat dropped");
+    }
+}

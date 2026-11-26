@@ -1,5 +1,7 @@
 //! Small widget builders.
 
+use std::collections::{HashMap, HashSet};
+
 use adw::prelude::*;
 
 use crate::model::Agent;
@@ -70,7 +72,8 @@ pub fn legend_chip(agent: Agent, text: &str) -> gtk::Box {
 }
 
 /// Agent dot plus a model or session name, for the first table column.
-pub fn name_cell(agent: Agent, name: &str, pill: Option<&str>) -> gtk::Box {
+/// `show_agent` spells out the agent, for models that several agents used.
+pub fn name_cell(agent: Agent, name: &str, pill: Option<&str>, show_agent: bool) -> gtk::Box {
     let b = hbox(9);
     b.append(&agent_dot(agent));
     let l = label(name, &[]);
@@ -78,12 +81,26 @@ pub fn name_cell(agent: Agent, name: &str, pill: Option<&str>) -> gtk::Box {
     l.set_max_width_chars(42);
     l.set_tooltip_text(Some(name));
     b.append(&l);
+    if show_agent {
+        b.append(&label(agent.label(), &["dim"]));
+    }
     if let Some(p) = pill {
         let pl = label(p, &["pill-unpriced"]);
         pl.set_valign(gtk::Align::Center);
         b.append(&pl);
     }
     b
+}
+
+/// Model names in `agent\u{1f}model` group keys that more than one agent used.
+pub fn shared_models<'a>(keys: impl IntoIterator<Item = &'a str>) -> HashSet<&'a str> {
+    let mut agents: HashMap<&str, HashSet<&str>> = HashMap::new();
+    for k in keys {
+        if let Some((agent, model)) = k.split_once('\u{1f}') {
+            agents.entry(model).or_default().insert(agent);
+        }
+    }
+    agents.into_iter().filter(|(_, a)| a.len() > 1).map(|(m, _)| m).collect()
 }
 
 /// Caption, large value with an optional unit, and a detail line.

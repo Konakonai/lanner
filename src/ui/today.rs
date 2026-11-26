@@ -335,6 +335,7 @@ impl TodayPage {
         let groups = analytics::group_by(calls, |c| format!("{}\u{1f}{}", c.agent.slug(), c.model));
         let mut table = self.models.borrow_mut();
         table.clear();
+        let shared = widgets::shared_models(groups.iter().map(|g| g.key.as_str()));
         for g in &groups {
             let (slug, model) = g.key.split_once('\u{1f}').unwrap_or(("", g.key.as_str()));
             let agent = Agent::from_slug(slug).unwrap_or(g.agent);
@@ -347,7 +348,7 @@ impl TodayPage {
                 g.speed.ttft.map(|q| format::ms(q.p50)).unwrap_or_else(|| "—".into()),
                 format::usd_exact(g.totals.usd),
             ];
-            table.push(&widgets::name_cell(agent, model, pill), &cells, &[]);
+            table.push(&widgets::name_cell(agent, model, pill, shared.contains(model)), &cells, &[]);
         }
         self.models_card.set_visible(!groups.is_empty());
         self.models_count.set_label(&match groups.len() {

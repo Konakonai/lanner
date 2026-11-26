@@ -141,6 +141,7 @@ impl ModelsPage {
             (axis_head("First token", strip::axis(ttft_scale, ttft_ticks, secs_label)), 0.5),
             (head("Median", 1.0), 1.0),
         ]);
+        let shared = widgets::shared_models(groups.iter().map(|g| g.key.as_str()));
         for g in &groups {
             let (slug, model) = g.key.split_once('\u{1f}').unwrap_or(("", g.key.as_str()));
             let agent = Agent::from_slug(slug).unwrap_or(g.agent);
@@ -156,7 +157,7 @@ impl ModelsPage {
                 l.set_xalign(1.0);
                 l.upcast::<gtk::Widget>()
             };
-            let name = widgets::name_cell(agent, model, pill);
+            let name = widgets::name_cell(agent, model, pill, shared.contains(model));
             name.set_tooltip_text(Some(&format!(
                 "{} · {}\n{} sessions · last used {}",
                 agent.label(),

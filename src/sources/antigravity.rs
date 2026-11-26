@@ -21,7 +21,7 @@
 //! thinking tokens took, so TTFT = viewable - created - thinking / rate.
 
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use rusqlite::{Connection, OpenFlags, OptionalExtension};
 
@@ -136,7 +136,7 @@ fn split_effort(name: &str) -> (String, Option<String>) {
 }
 
 pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
-    let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+    let db = open(path)?;
     db.busy_timeout(std::time::Duration::from_millis(1500))?;
     let conversation = file_stem(path);
 
@@ -241,14 +241,37 @@ fn placeholder(e: u64) -> String {
     format!("{PLACEHOLDER_PREFIX}{e}")
 }
 
+/// Opens an Antigravity database for reading.
+///
+/// They are WAL databases, and a WAL reader needs the `-shm` file. When
+/// Antigravity is closed that file is gone, and a reader on a read-only mount
+/// (a Flatpak sandbox) cannot create it. Immutable mode reads the main file
+/// without WAL or locks instead; it misses only frames not yet checkpointed.
+fn open(path: &Path) -> rusqlite::Result<Connection> {
+    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let db = Connection::open_with_flags(path, flags)?;
+    // Opening is lazy: touch the schema to learn whether reads work.
+    if db.query_row("SELECT count(*) FROM sqlite_schema", [], |_| Ok(())).is_ok() {
+        return Ok(db);
+    }
+    let mut uri = String::from("file:");
+    for c in path.to_string_lossy().chars() {
+        match c {
+            '%' => uri.push_str("%25"),
+            '?' => uri.push_str("%3f"),
+            '#' => uri.push_str("%23"),
+            c => uri.push(c),
+        }
+    }
+    uri.push_str("?immutable=1");
+    Connection::open_with_flags(uri, flags | OpenFlags::SQLITE_OPEN_URI)
+}
+
 /// Titles, workspaces and parent links from Antigravity's summary index.
-pub fn summaries(home: &Path) -> Vec<SessionMeta> {
+pub fn summaries(roots: &[PathBuf]) -> Vec<SessionMeta> {
     let mut out = Vec::new();
-    for dir in ["antigravity", "antigravity-insiders", "antigravity-cli"] {
-        let path = home.join(".gemini").join(dir).join("conversation_summaries.db");
-        let Ok(db) = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX) else {
-            continue;
-        };
+    for root in roots {
+        let Ok(db) = open(&root.join("conversation_summaries.db")) else { continue };
         let _ = db.busy_timeout(std::time::Duration::from_millis(1000));
         let Ok(mut stmt) = db.prepare("SELECT conversation_id, title, workspace_uris, parent_conversation_id FROM conversation_summaries")
         else {

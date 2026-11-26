@@ -15,7 +15,7 @@ use rusqlite::{Connection, params};
 
 use crate::model::{Agent, Call, FileParse, QuotaWindow, SessionMeta};
 use crate::pricing::Catalog;
-use crate::sources::{self, PARSER_VERSION, SourceFile};
+use crate::sources::{self, Locations, PARSER_VERSION, SourceFile};
 
 pub type SessionKey = (Agent, String);
 
@@ -62,7 +62,7 @@ struct Entry {
 }
 
 pub struct Engine {
-    home: PathBuf,
+    loc: Locations,
     db: Option<Connection>,
     files: HashMap<PathBuf, Entry>,
     index: Vec<SessionMeta>,
@@ -70,15 +70,15 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn open(home: &Path, cache_dir: &Path) -> Engine {
+    pub fn open(loc: &Locations, cache_dir: &Path) -> Engine {
         let db = fs::create_dir_all(cache_dir).ok().and_then(|_| open_db(&cache_dir.join("files.sqlite")).ok());
-        Engine { home: home.to_path_buf(), db, files: HashMap::new(), index: Vec::new(), index_at: None }
+        Engine { loc: loc.clone(), db, files: HashMap::new(), index: Vec::new(), index_at: None }
     }
 
     /// Rescans everything, reusing cached parses for unchanged files.
     pub fn full_scan(&mut self) -> ScanStats {
         let t0 = Instant::now();
-        let found = sources::discover(&self.home);
+        let found = self.loc.discover();
         let cached = self.load_cache();
         let mut stats = ScanStats { files: found.len(), ..Default::default() };
 
@@ -123,7 +123,7 @@ impl Engine {
 
     /// Re-reads the given paths (from the file watcher). Returns true if anything changed.
     pub fn update_paths(&mut self, paths: &[PathBuf]) -> bool {
-        let roots = sources::roots(&self.home);
+        let roots = self.loc.roots();
         let mut changed = Vec::new();
         let mut removed = false;
         let mut seen = HashSet::new();
@@ -175,8 +175,8 @@ impl Engine {
         if !force && self.index_at.is_some_and(|t| t.elapsed().as_secs() < 60) {
             return;
         }
-        let mut index = sources::antigravity::summaries(&self.home);
-        index.extend(codex_titles(&self.home));
+        let mut index = sources::antigravity::summaries(&self.loc.antigravity);
+        index.extend(codex_titles(&self.loc.codex));
         self.index = index;
         self.index_at = Some(Instant::now());
     }
@@ -356,20 +356,22 @@ fn merge_meta(into: &mut SessionMeta, from: &SessionMeta) {
     }
 }
 
-/// Thread names from `~/.codex/session_index.jsonl` (latest entry wins).
-fn codex_titles(home: &Path) -> Vec<SessionMeta> {
+/// Thread names from Codex's `session_index.jsonl` (latest entry wins).
+fn codex_titles(homes: &[PathBuf]) -> Vec<SessionMeta> {
     #[derive(serde::Deserialize)]
     struct Row {
         id: String,
         thread_name: Option<String>,
     }
-    let Ok(buf) = fs::read(home.join(".codex/session_index.jsonl")) else { return Vec::new() };
     let mut map: HashMap<String, String> = HashMap::new();
-    for line in buf.split(|&b| b == b'\n') {
-        if let Ok(r) = serde_json::from_slice::<Row>(line)
-            && let Some(t) = r.thread_name.filter(|t| !t.trim().is_empty())
-        {
-            map.insert(r.id, t);
+    for home in homes {
+        let Ok(buf) = fs::read(home.join("session_index.jsonl")) else { continue };
+        for line in buf.split(|&b| b == b'\n') {
+            if let Ok(r) = serde_json::from_slice::<Row>(line)
+                && let Some(t) = r.thread_name.filter(|t| !t.trim().is_empty())
+            {
+                map.insert(r.id, t);
+            }
         }
     }
     map.into_iter().map(|(id, title)| SessionMeta { agent: Some(Agent::Codex), id, title: Some(title), cwd: None, parent: None }).collect()

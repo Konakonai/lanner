@@ -29,7 +29,6 @@ use crate::Paths;
 use crate::ingest::{Dataset, Engine};
 use crate::model::Agent;
 use crate::pricing::Catalog;
-use crate::sources;
 
 pub const APP_ID: &str = "io.github.konakonai.Lanner";
 
@@ -182,7 +181,7 @@ fn spawn_worker(
     rx: mpsc::Receiver<ToWorker>,
     ui: async_channel::Sender<ToUi>,
 ) {
-    let home = paths.home.clone();
+    let loc = paths.sources.clone();
     let cache = paths.cache.clone();
     std::thread::Builder::new()
         .name("lanner-ingest".into())
@@ -190,7 +189,7 @@ fn spawn_worker(
             let send = |m: ToUi| {
                 let _ = ui.send_blocking(m);
             };
-            let mut engine = Engine::open(&home, &cache);
+            let mut engine = Engine::open(&loc, &cache);
             send(ToUi::Busy(Some("Reading agent logs…".into())));
             engine.full_scan();
             send(ToUi::Data(engine.build(&catalog)));
@@ -217,7 +216,7 @@ fn spawn_worker(
             })
             .ok();
             if let Some(w) = watcher.as_mut() {
-                for (root, _) in sources::roots(&home) {
+                for (root, _) in loc.roots() {
                     if root.is_dir() {
                         let _ = w.watch(&root, notify::RecursiveMode::Recursive);
                     }

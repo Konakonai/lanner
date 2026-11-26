@@ -36,7 +36,7 @@ enum Cmd {
 }
 
 pub struct Paths {
-    pub home: PathBuf,
+    pub sources: sources::Locations,
     pub cache: PathBuf,
     pub config: PathBuf,
 }
@@ -47,7 +47,7 @@ impl Paths {
         Paths {
             cache: dirs::cache_dir().unwrap_or_else(|| home.join(".cache")).join("lanner"),
             config: dirs::config_dir().unwrap_or_else(|| home.join(".config")).join("lanner"),
-            home,
+            sources: sources::Locations::from_env(&home),
         }
     }
 }
@@ -74,7 +74,7 @@ fn main() -> std::process::ExitCode {
             {
                 eprintln!("warning: price refresh failed: {e:#}");
             }
-            let mut engine = ingest::Engine::open(&paths.home, &paths.cache);
+            let mut engine = ingest::Engine::open(&paths.sources, &paths.cache);
             let scan = engine.full_scan();
             let ds = engine.build(&catalog);
             if std::env::var_os("LANNER_DEBUG").is_some() {

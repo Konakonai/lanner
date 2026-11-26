@@ -10,6 +10,7 @@ pub mod grok;
 pub mod pi;
 mod proto;
 
+use std::collections::HashSet;
 use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -63,27 +64,114 @@ impl SourceFile {
     }
 }
 
-/// Directories watched for live updates, with the source they belong to.
-pub fn roots(home: &Path) -> Vec<(PathBuf, Source)> {
-    let mut v = vec![
-        (home.join(".claude/projects"), Source::Claude),
-        (home.join(".codex/sessions"), Source::Codex),
-        (home.join(".codex/archived_sessions"), Source::Codex),
-        (home.join(".gemini/antigravity/conversations"), Source::Antigravity),
-        (home.join(".gemini/antigravity-insiders/conversations"), Source::Antigravity),
-        (home.join(".gemini/antigravity-cli/conversations"), Source::Antigravity),
-        (home.join(".pi/agent/sessions"), Source::Pi),
-        (home.join(".grok/sessions"), Source::Grok),
-    ];
-    // Claude Desktop's local agent mode keeps a private CLAUDE_CONFIG_DIR per workspace.
-    let cowork = home.join(".config/Claude/local-agent-mode-sessions");
-    for dir in walk_dirs(&cowork, 4) {
-        let projects = dir.join(".claude/projects");
-        if projects.is_dir() {
-            v.push((projects, Source::Claude));
+/// Where each agent keeps its logs.
+///
+/// Defaults follow each agent's own layout. The variables the agents read
+/// themselves move them (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`,
+/// `PI_CODING_AGENT_DIR`, `GROK_HOME`), and `ANTIGRAVITY_DATA_DIR` does the
+/// same for Antigravity. Each may list several directories separated by commas.
+#[derive(Clone, Debug)]
+pub struct Locations {
+    pub home: PathBuf,
+    /// Claude Code config directories, each with a `projects/` folder.
+    pub claude: Vec<PathBuf>,
+    /// Codex homes: `sessions/`, `archived_sessions/` and `session_index.jsonl`.
+    pub codex: Vec<PathBuf>,
+    /// Antigravity data roots: `conversations/` and `conversation_summaries.db`.
+    pub antigravity: Vec<PathBuf>,
+    /// Pi agent directories, each with a `sessions/` folder.
+    pub pi: Vec<PathBuf>,
+    /// Grok homes, each with a `sessions/` folder.
+    pub grok: Vec<PathBuf>,
+}
+
+impl Locations {
+    /// The default layout under `home`, ignoring the environment.
+    pub fn under(home: &Path) -> Locations {
+        let h = |p: &str| home.join(p);
+        Locations {
+            home: home.to_path_buf(),
+            claude: vec![h(".config/claude"), h(".claude")],
+            codex: vec![h(".codex")],
+            antigravity: [
+                ".gemini/antigravity",
+                ".gemini/antigravity-insiders",
+                ".gemini/antigravity-cli",
+                ".gemini/antigravity-ide",
+                ".gemini/antigravity-acp",
+                ".config/antigravity",
+            ]
+            .map(h)
+            .to_vec(),
+            pi: vec![h(".pi/agent")],
+            grok: vec![h(".grok")],
         }
     }
-    v
+
+    /// The default layout, moved by the agents' environment variables.
+    pub fn from_env(home: &Path) -> Locations {
+        let mut l = Locations::under(home);
+        for (var, dirs) in [
+            ("CLAUDE_CONFIG_DIR", &mut l.claude),
+            ("CODEX_HOME", &mut l.codex),
+            ("ANTIGRAVITY_DATA_DIR", &mut l.antigravity),
+            ("PI_CODING_AGENT_DIR", &mut l.pi),
+            ("GROK_HOME", &mut l.grok),
+        ] {
+            let set = std::env::var(var).map(|v| split_dirs(&v, home)).unwrap_or_default();
+            if !set.is_empty() {
+                *dirs = set;
+            }
+        }
+        l
+    }
+
+    /// Directories to scan and watch, with the source they belong to.
+    pub fn roots(&self) -> Vec<(PathBuf, Source)> {
+        let mut v = Vec::new();
+        v.extend(self.claude.iter().map(|d| (d.join("projects"), Source::Claude)));
+        for d in &self.codex {
+            v.push((d.join("sessions"), Source::Codex));
+            v.push((d.join("archived_sessions"), Source::Codex));
+        }
+        v.extend(self.antigravity.iter().map(|d| (d.join("conversations"), Source::Antigravity)));
+        v.extend(self.pi.iter().map(|d| (d.join("sessions"), Source::Pi)));
+        v.extend(self.grok.iter().map(|d| (d.join("sessions"), Source::Grok)));
+        // Claude Desktop's local agent mode keeps a private CLAUDE_CONFIG_DIR per workspace.
+        let cowork = self.home.join(".config/Claude/local-agent-mode-sessions");
+        for dir in walk_dirs(&cowork, 4) {
+            let projects = dir.join(".claude/projects");
+            if projects.is_dir() {
+                v.push((projects, Source::Claude));
+            }
+        }
+        // A folder can be reachable twice, through a symlink or an override naming a default.
+        let mut seen = HashSet::new();
+        v.retain(|(p, _)| seen.insert(fs::canonicalize(p).unwrap_or_else(|_| p.clone())));
+        v
+    }
+
+    /// Finds every parseable file.
+    pub fn discover(&self) -> Vec<SourceFile> {
+        let mut files = Vec::new();
+        for (root, source) in self.roots() {
+            collect(&root, source, &mut files, 6);
+        }
+        files
+    }
+}
+
+/// Splits a comma separated list of directories, expanding a leading `~`.
+fn split_dirs(v: &str, home: &Path) -> Vec<PathBuf> {
+    v.split(',')
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| match s.strip_prefix('~') {
+            Some("") => home.to_path_buf(),
+            Some(rest) if rest.starts_with('/') => home.join(&rest[1..]),
+            _ => PathBuf::from(s),
+        })
+        .collect()
 }
 
 fn walk_dirs(root: &Path, depth: usize) -> Vec<PathBuf> {
@@ -134,15 +222,6 @@ pub fn classify(path: &Path, source: Source) -> Option<SourceFile> {
 
 fn mtime(meta: &fs::Metadata) -> i64 {
     meta.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map(|d| d.as_nanos() as i64).unwrap_or(0)
-}
-
-/// Finds every parseable file.
-pub fn discover(home: &Path) -> Vec<SourceFile> {
-    let mut files = Vec::new();
-    for (root, source) in roots(home) {
-        collect(&root, source, &mut files, 6);
-    }
-    files
 }
 
 fn collect(dir: &Path, source: Source, out: &mut Vec<SourceFile>, depth: usize) {

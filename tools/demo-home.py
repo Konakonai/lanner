@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Writes a home directory of made-up agent sessions, for demos and screenshots.
 
-    python3 tools/demo-home.py /tmp/lanner-demo [--days 120] [--seed 12] [--now 2026-11-27T17:40]
+    python3 tools/demo-home.py /tmp/lanner-demo [--days 120] [--seed 12] [--now 2026-11-27T17:40] [--online-limits]
 
 Everything is invented: projects, titles, ids and numbers. The newest session
-ends just before `--now` (default: the current time).
+ends just before `--now` (default: the current time). With `--online-limits`,
+Lanner's settings and cache in the demo home hold an online limit check made a
+minute before `--now`; there are no sign-ins, so nothing is really checked.
 """
 
 import argparse
@@ -210,12 +212,32 @@ def pi(home, rng, start, project):
     return r.end
 
 
+def online_limits(home, now):
+    at, epoch = ms(now - timedelta(minutes=1)), int(now.timestamp())
+
+    def window(agent, minutes, used, resets_in, plan, label=None):
+        return {"agent": agent, "label": label or {300: "5-hour", 10080: "Weekly"}[minutes], "window_minutes": minutes,
+                "used_percent": used, "resets_at": epoch + resets_in, "observed_at": at, "plan": plan, "online": True}
+
+    snap = {"at": at, "checks": [{"agent": "claude", "outcome": "ok"}, {"agent": "codex", "outcome": "ok"}], "windows": [
+        window("claude", 300, 34.0, 2 * 3600 + 5 * 60, "Pro"),
+        window("claude", 10080, 58.0, 3 * 86400 + 6 * 3600, "Pro"),
+        window("codex", 300, 41.0, 2 * 3600 + 15 * 60, "plus"),
+        window("codex", 10080, 63.0, 3 * 86400 + 4 * 3600, "plus"),
+    ]}
+    (home / ".cache/lanner").mkdir(parents=True, exist_ok=True)
+    (home / ".cache/lanner/limits.json").write_text(json.dumps(snap))
+    (home / ".config/lanner").mkdir(parents=True, exist_ok=True)
+    (home / ".config/lanner/settings.toml").write_text("online_limits = true\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("home", type=Path)
     ap.add_argument("--days", type=int, default=120)
     ap.add_argument("--seed", type=int, default=12)
     ap.add_argument("--now", help="local time the newest session ends at, like 2026-11-27T17:40")
+    ap.add_argument("--online-limits", action="store_true", help="add a recent online limit check")
     args = ap.parse_args()
     rng = random.Random(args.seed)
     now = (datetime.fromisoformat(args.now) if args.now else datetime.now()).astimezone()
@@ -250,7 +272,7 @@ def main():
                 quota = None
                 if back == 0:
                     epoch = int(now.timestamp())
-                    quota = {"plan_type": "pro", "primary": {"used_percent": 38.0, "window_minutes": 300, "resets_at": epoch + 2 * 3600 + 900},
+                    quota = {"plan_type": "plus", "primary": {"used_percent": 38.0, "window_minutes": 300, "resets_at": epoch + 2 * 3600 + 900},
                              "secondary": {"used_percent": 61.0, "window_minutes": 10080, "resets_at": epoch + 3 * 86400 + 4 * 3600}}
                 sid, _ = codex(home, rng, start, project, title, quota)
                 titles.append({"id": sid, "thread_name": title, "updated_at": iso(start)})
@@ -267,6 +289,11 @@ def main():
                 pi(home, rng, start, project)
 
     write_jsonl(home / ".codex/session_index.jsonl", titles)
+    # Claude Code keeps the plan in .claude.json; only these fields are read.
+    (home / ".claude.json").write_text(json.dumps(
+        {"numStartups": 42, "oauthAccount": {"organizationType": "claude_pro"}}))
+    if args.online_limits:
+        online_limits(home, now)
     db = sqlite3.connect(home / ".gemini/antigravity/conversation_summaries.db")
     db.execute("CREATE TABLE conversation_summaries (conversation_id TEXT PRIMARY KEY, title TEXT, workspace_uris TEXT, parent_conversation_id TEXT)")
     db.executemany("INSERT INTO conversation_summaries VALUES (?, ?, ?, ?)", summaries)

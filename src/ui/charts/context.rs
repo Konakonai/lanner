@@ -7,6 +7,7 @@ use std::rc::Rc;
 use gtk::prelude::*;
 
 use crate::format;
+use crate::i18n::{fill, tr};
 use crate::model::Call;
 use crate::ui::theme::{self, Align, Ink};
 
@@ -71,7 +72,7 @@ impl ContextChart {
 
                 // Legend.
                 let mut lx = g.left;
-                for (name, (rgb, alpha)) in theme::TOKEN_NAMES.iter().zip(inks) {
+                for (name, (rgb, alpha)) in theme::token_names().iter().zip(inks) {
                     rgb.set(cr, alpha);
                     theme::rounded_rect(cr, lx, 6.0, 10.0, 10.0, 3.0);
                     theme::fill(cr);
@@ -84,7 +85,7 @@ impl ContextChart {
                 cr.line_to(lx + 12.0, 11.0);
                 theme::stroke(cr);
                 ink.fg.set(cr, 0.7);
-                t.draw(cr, "Running cost", lx + 17.0, 11.0, Align::Start, None);
+                t.draw(cr, tr("Running total"), lx + 17.0, 11.0, Align::Start, None);
 
                 // Grid.
                 let mut v = 0.0;
@@ -145,7 +146,7 @@ impl ContextChart {
                     if n > 2 {
                         t.draw(
                             cr,
-                            &format!("request {}", n / 2 + 1),
+                            &fill(tr("request {n}"), &[("n", &(n / 2 + 1))]),
                             g.left + (n / 2) as f64 * g.slot,
                             h - BOTTOM / 2.0 + 2.0,
                             Align::Center,
@@ -167,25 +168,32 @@ impl ContextChart {
                 let c = &d.calls[i];
                 let p = parts(c);
                 let mut s = format!(
-                    "<b>Request {} · {}</b>\n{}\nContext <b>{}</b>  ({} cached, {} written, {} new)\nOutput <b>{}</b>",
-                    i + 1,
-                    format::clock(c.ts),
+                    "<b>{}</b>\n{}\n{}\n{}",
+                    fill(tr("Request {n} · {time}"), &[("n", &(i + 1)), ("time", &format::clock(c.ts))]),
                     super::esc(&c.model),
-                    format::tokens(c.tokens.prompt()),
-                    format::tokens(p[0] as u64),
-                    format::tokens(p[1] as u64),
-                    format::tokens(p[2] as u64),
-                    format::tokens(c.tokens.output),
+                    fill(
+                        tr("Context <b>{tokens}</b>  ({cached} cached, {written} written, {new} new)"),
+                        &[
+                            ("tokens", &format::tokens(c.tokens.prompt())),
+                            ("cached", &format::tokens(p[0] as u64)),
+                            ("written", &format::tokens(p[1] as u64)),
+                            ("new", &format::tokens(p[2] as u64)),
+                        ],
+                    ),
+                    fill(tr("Output <b>{tokens}</b>"), &[("tokens", &format::tokens(c.tokens.output))]),
                 );
                 if let Some(t) = c.ttft_ms {
-                    s.push_str(&format!("\nFirst token after {}", format::ms(t as f64)));
+                    s.push('\n');
+                    s.push_str(&fill(tr("First token after {time}"), &[("time", &format::ms(t as f64))]));
                 }
                 if let Some(v) = c.tps() {
-                    s.push_str(&format!(" · {} tok/s", format::tps(v)));
+                    s.push_str(&format!(" · {}", format::speed(v)));
                 }
-                s.push_str(&format!("\nCost <b>{}</b>", format::usd_exact(c.usd)));
+                s.push('\n');
+                s.push_str(&fill(tr("API value <b>{amount}</b>"), &[("amount", &format::usd_exact(c.usd))]));
                 let before: f64 = d.calls[..=i].iter().map(|c| c.usd).sum();
-                s.push_str(&format!(" · {} so far", format::usd(before)));
+                s.push_str(" · ");
+                s.push_str(&fill(tr("{amount} so far"), &[("amount", &format::usd(before))]));
                 Some(s)
             });
         }

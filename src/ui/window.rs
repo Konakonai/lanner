@@ -8,8 +8,9 @@ use adw::prelude::*;
 use gtk::gio;
 
 use super::today::now_ms;
-use super::{APP_ID, Ctx, ToWorker, history, models, prices, sessions, today, widgets};
+use super::{APP_ID, Ctx, ToWorker, history, models, preferences, prices, sessions, today, widgets};
 use crate::format;
+use crate::i18n::{fill, tr, trn};
 
 const PAGES: [&str; 4] = ["today", "history", "models", "sessions"];
 
@@ -42,10 +43,10 @@ impl Window {
 
         let stack = adw::ViewStack::new();
         stack.set_vexpand(true);
-        stack.add_titled_with_icon(&today.root, Some("today"), "Today", "document-open-recent-symbolic");
-        stack.add_titled_with_icon(&history.root, Some("history"), "History", "x-office-calendar-symbolic");
-        stack.add_titled_with_icon(&models.root, Some("models"), "Models", "power-profile-performance-symbolic");
-        stack.add_titled_with_icon(&sessions.root, Some("sessions"), "Sessions", "view-list-symbolic");
+        stack.add_titled_with_icon(&today.root, Some("today"), tr("Today"), "document-open-recent-symbolic");
+        stack.add_titled_with_icon(&history.root, Some("history"), tr("History"), "x-office-calendar-symbolic");
+        stack.add_titled_with_icon(&models.root, Some("models"), tr("Models"), "power-profile-performance-symbolic");
+        stack.add_titled_with_icon(&sessions.root, Some("sessions"), tr("Sessions"), "view-list-symbolic");
 
         let switcher = adw::ViewSwitcher::builder().stack(&stack).policy(adw::ViewSwitcherPolicy::Wide).build();
         let header = adw::HeaderBar::new();
@@ -57,7 +58,7 @@ impl Window {
         let live_dot = widgets::hbox(0);
         live_dot.add_css_class("live-dot");
         live_dot.set_valign(gtk::Align::Center);
-        let live_label = widgets::label("Idle", &[]);
+        let live_label = widgets::label(tr("Idle"), &[]);
         live.append(&live_dot);
         live.append(&live_label);
         header.pack_start(&live);
@@ -72,20 +73,25 @@ impl Window {
 
         let menu = gio::Menu::new();
         let section = gio::Menu::new();
-        section.append(Some("Rescan Logs"), Some("win.rescan"));
-        section.append(Some("Update Prices"), Some("win.update-prices"));
-        section.append(Some("Prices…"), Some("win.prices"));
+        section.append(Some(tr("Rescan Logs")), Some("win.rescan"));
+        section.append(Some(tr("Update Prices")), Some("win.update-prices"));
+        section.append(Some(tr("Prices…")), Some("win.prices"));
         menu.append_section(None, &section);
         let section = gio::Menu::new();
-        section.append(Some("Keyboard Shortcuts"), Some("win.shortcuts"));
-        section.append(Some("About Lanner"), Some("win.about"));
+        section.append(Some(tr("Preferences")), Some("win.preferences"));
+        section.append(Some(tr("Keyboard Shortcuts")), Some("win.shortcuts"));
+        section.append(Some(tr("About Lanner")), Some("win.about"));
         menu.append_section(None, &section);
-        let menu_button =
-            gtk::MenuButton::builder().icon_name("open-menu-symbolic").menu_model(&menu).primary(true).tooltip_text("Main Menu").build();
+        let menu_button = gtk::MenuButton::builder()
+            .icon_name("open-menu-symbolic")
+            .menu_model(&menu)
+            .primary(true)
+            .tooltip_text(tr("Main Menu"))
+            .build();
         header.pack_end(&menu_button);
 
         let banner = adw::Banner::new("");
-        banner.set_button_label(Some("Set Prices"));
+        banner.set_button_label(Some(tr("Set Prices")));
 
         let content = widgets::vbox(0);
         content.append(&banner);
@@ -186,6 +192,15 @@ impl Window {
                 }
             }),
         );
+        let c = Rc::downgrade(ctx);
+        add(
+            "preferences",
+            Box::new(move || {
+                if let Some(c) = c.upgrade() {
+                    preferences::present(&c);
+                }
+            }),
+        );
         let w = Rc::downgrade(self);
         add(
             "about",
@@ -264,6 +279,7 @@ impl Window {
         app.set_accels_for_action("win.go-today", &["<Alt>Home"]);
         app.set_accels_for_action("win.search", &["<Primary>f"]);
         app.set_accels_for_action("win.shortcuts", &["<Primary>question"]);
+        app.set_accels_for_action("win.preferences", &["<Primary>comma"]);
         app.set_accels_for_action("window.close", &["<Primary>w"]);
         app.set_accels_for_action("app.quit", &["<Primary>q"]);
     }
@@ -301,6 +317,9 @@ impl Window {
         self.refresh_visible(true);
         self.update_live(ctx);
         self.update_banner(ctx);
+        if let Some(p) = ctx.prefs.borrow().upgrade() {
+            p.refresh(ctx);
+        }
     }
 
     /// Every 30 seconds.
@@ -330,15 +349,20 @@ impl Window {
         sessions.dedup();
         if sessions.is_empty() {
             self.live_dot.remove_css_class("active");
-            self.live_label.set_label("Idle");
+            self.live_label.set_label(tr("Idle"));
             let tip = match ds.calls.last() {
-                Some(c) => format!("Last request {}", format::ago(c.ts, now)),
-                None => "No requests yet".into(),
+                Some(c) => fill(tr("Last request {time}"), &[("time", &format::ago(c.ts, now))]),
+                None => tr("No requests yet").into(),
             };
             self.live.set_tooltip_text(Some(&tip));
         } else {
             self.live_dot.add_css_class("active");
-            self.live_label.set_label(&if sessions.len() == 1 { "Live".to_string() } else { format!("Live · {}", sessions.len()) });
+            self.live_label.set_label(&if sessions.len() == 1 {
+                tr("Live").to_string()
+            } else {
+                // TRANSLATORS: shown when several sessions are active at once.
+                fill(tr("Live · {n}"), &[("n", &sessions.len())])
+            });
             let names: Vec<String> = sessions
                 .iter()
                 .map(|(a, id)| {
@@ -346,7 +370,7 @@ impl Window {
                     format!("{} · {}", a.label(), today::one_line(&title))
                 })
                 .collect();
-            self.live.set_tooltip_text(Some(&format!("Active in the last 3 minutes:\n{}", names.join("\n"))));
+            self.live.set_tooltip_text(Some(&format!("{}\n{}", tr("Active in the last 3 minutes:"), names.join("\n"))));
         }
     }
 
@@ -360,9 +384,19 @@ impl Window {
         }
         let requests: u64 = fresh.iter().map(|m| m.2).sum();
         let title = if fresh.len() == 1 {
-            format!("{} has no price, so {} requests count as $0", fresh[0].0, format::count(requests))
+            fill(
+                trn("{model} has no price, so {n} request counts as $0", "{model} has no price, so {n} requests count as $0", requests),
+                &[("model", &fresh[0].0), ("n", &format::count(requests))],
+            )
         } else {
-            format!("{} models have no price, so {} requests count as $0", fresh.len(), format::count(requests))
+            fill(
+                trn(
+                    "{count} models have no price, so {n} request counts as $0",
+                    "{count} models have no price, so {n} requests count as $0",
+                    requests,
+                ),
+                &[("count", &fresh.len()), ("n", &format::count(requests))],
+            )
         };
         self.banner.set_title(&title);
         self.banner.set_revealed(true);
@@ -370,38 +404,49 @@ impl Window {
 }
 
 fn about() -> adw::AboutDialog {
-    adw::AboutDialog::builder()
+    let dialog = adw::AboutDialog::builder()
         .application_name("Lanner")
         .application_icon(APP_ID)
         .version(env!("CARGO_PKG_VERSION"))
         .developer_name("Konakonai")
-        .comments("Watches your AI coding agents: what they cost, how fast they answer, and where the tokens go. Reads local logs from Claude Code, Codex, Antigravity, Grok and Pi; nothing leaves your machine except price list downloads.")
+        .comments(tr("Watches your AI coding agents: what their work is worth at API prices, how fast they answer, and where the tokens go. Reads local logs from Claude Code, Codex, Antigravity, Grok and Pi. Nothing leaves your computer except price list downloads and, if you turn them on, limit checks with the agents' own providers."))
+
         .website("https://github.com/Konakonai/lanner")
         .issue_url("https://github.com/Konakonai/lanner/issues")
         .license_type(gtk::License::Gpl30)
-        .build()
+        .build();
+    // TRANSLATORS: put your name here, like "Ada Lovelace" or "Ada Lovelace https://example.org".
+    let credits = tr("translator-credits");
+    if credits != "translator-credits" {
+        dialog.set_translator_credits(credits);
+    }
+    dialog
 }
 
 fn shortcuts() -> adw::ShortcutsDialog {
     let dialog = adw::ShortcutsDialog::new();
-    let nav = adw::ShortcutsSection::new(Some("Navigation"));
+    let nav = adw::ShortcutsSection::new(Some(tr("Navigation")));
     for (title, accel) in [
-        ("Today", "<Alt>1"),
-        ("History", "<Alt>2"),
-        ("Models", "<Alt>3"),
-        ("Sessions", "<Alt>4"),
-        ("Previous day", "<Alt>Left"),
-        ("Next day", "<Alt>Right"),
-        ("Back to today", "<Alt>Home"),
-        ("Search sessions", "<Primary>f"),
+        (tr("Today"), "<Alt>1"),
+        (tr("History"), "<Alt>2"),
+        (tr("Models"), "<Alt>3"),
+        (tr("Sessions"), "<Alt>4"),
+        (tr("Previous day"), "<Alt>Left"),
+        (tr("Next day"), "<Alt>Right"),
+        (tr("Back to today"), "<Alt>Home"),
+        (tr("Search sessions"), "<Primary>f"),
     ] {
         nav.add(adw::ShortcutsItem::new(title, accel));
     }
     dialog.add(nav);
-    let general = adw::ShortcutsSection::new(Some("General"));
-    for (title, accel) in
-        [("Rescan logs", "<Primary>r"), ("Keyboard shortcuts", "<Primary>question"), ("Close window", "<Primary>w"), ("Quit", "<Primary>q")]
-    {
+    let general = adw::ShortcutsSection::new(Some(tr("General")));
+    for (title, accel) in [
+        (tr("Rescan logs"), "<Primary>r"),
+        (tr("Preferences"), "<Primary>comma"),
+        (tr("Keyboard shortcuts"), "<Primary>question"),
+        (tr("Close window"), "<Primary>w"),
+        (tr("Quit"), "<Primary>q"),
+    ] {
         general.add(adw::ShortcutsItem::new(title, accel));
     }
     dialog.add(general);

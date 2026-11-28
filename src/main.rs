@@ -1,9 +1,13 @@
 mod analytics;
 mod cli;
 mod format;
+mod i18n;
 mod ingest;
+mod limits;
 mod model;
+mod plans;
 mod pricing;
+mod settings;
 mod sources;
 #[cfg(test)]
 mod tests;
@@ -14,7 +18,7 @@ use std::path::PathBuf;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(name = "lanner", version, about = "Token usage, cost, speed and quota for local AI coding agents")]
+#[command(name = "lanner", version, about = "Token usage, API value, speed and limits for local AI coding agents")]
 struct Args {
     #[command(subcommand)]
     cmd: Option<Cmd>,
@@ -76,14 +80,19 @@ fn main() -> std::process::ExitCode {
             {
                 eprintln!("warning: price refresh failed: {e:#}");
             }
+            let settings = settings::Settings::load(&paths.config);
             let mut engine = ingest::Engine::open(&paths.sources, &paths.cache);
+            if settings.online_limits {
+                let plan = plans::detect_claude(&paths.sources).map(|d| d.name);
+                engine.set_online(Some(limits::current(&paths.sources, &paths.cache, plan)));
+            }
             let scan = engine.full_scan();
             let ds = engine.build(&catalog);
             if std::env::var_os("LANNER_DEBUG").is_some() {
                 eprintln!("scan: {scan:?}\nbuild: {:?}", ds.stats);
             }
             match cmd {
-                Cmd::Report { range, by, json } => cli::report(&ds, range, by, json),
+                Cmd::Report { range, by, json } => cli::report(&ds, &paths, &settings, range, by, json),
                 Cmd::Status => cli::status(&ds),
                 Cmd::Prices => unreachable!(),
             }

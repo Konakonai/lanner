@@ -1,0 +1,1454 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the lanner package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: lanner\n"
+"Report-Msgid-Bugs-To: https://github.com/Konakonai/lanner/issues\n"
+"POT-Creation-Date: 2026-11-28 11:23+0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: src/format.rs:93
+#, rust-format
+msgid "{n} ms"
+msgstr ""
+
+#: src/format.rs:95
+#, rust-format
+msgid "{n} s"
+msgstr ""
+
+#: src/format.rs:97
+#, rust-format
+msgid "{n} min"
+msgstr ""
+
+#. TRANSLATORS: tokens per second, a compact unit after a number.
+#: src/format.rs:108
+msgid "tok/s"
+msgstr ""
+
+#. TRANSLATORS: how many times as much, like "4.2×".
+#: src/format.rs:130
+#, rust-format
+msgid "{n}×"
+msgstr ""
+
+#. TRANSLATORS: a compact duration, days and hours.
+#: src/format.rs:139
+#, rust-format
+msgid "{d}d {h}h"
+msgstr ""
+
+#. TRANSLATORS: a compact duration, hours and minutes.
+#: src/format.rs:142
+#, rust-format
+msgid "{h}h {m}m"
+msgstr ""
+
+#. TRANSLATORS: a compact duration in minutes.
+#: src/format.rs:145
+#, rust-format
+msgid "{m}m"
+msgstr ""
+
+#. TRANSLATORS: a compact duration in seconds.
+#: src/format.rs:148
+#, rust-format
+msgid "{s}s"
+msgstr ""
+
+#: src/format.rs:159
+msgid "just now"
+msgstr ""
+
+#: src/format.rs:161
+#, rust-format
+msgid "{n} min ago"
+msgstr ""
+
+#: src/format.rs:163
+#, rust-format
+msgid "{n} h ago"
+msgstr ""
+
+#: src/format.rs:165
+#, rust-format
+msgid "{n} d ago"
+msgstr ""
+
+#: src/format.rs:172 src/ui/models.rs:59 src/ui/today.rs:68 src/ui/today.rs:79
+#: src/ui/window.rs:46 src/ui/window.rs:430
+msgid "Today"
+msgstr ""
+
+#: src/format.rs:173
+msgid "Yesterday"
+msgstr ""
+
+#: src/format.rs:180
+msgid "Monday"
+msgstr ""
+
+#: src/format.rs:181
+msgid "Tuesday"
+msgstr ""
+
+#: src/format.rs:182
+msgid "Wednesday"
+msgstr ""
+
+#: src/format.rs:183
+msgid "Thursday"
+msgstr ""
+
+#: src/format.rs:184
+msgid "Friday"
+msgstr ""
+
+#: src/format.rs:185
+msgid "Saturday"
+msgstr ""
+
+#: src/format.rs:186
+msgid "Sunday"
+msgstr ""
+
+#: src/format.rs:192 src/ui/charts/heatmap.rs:86
+msgctxt "short weekday"
+msgid "Mon"
+msgstr ""
+
+#: src/format.rs:193
+msgctxt "short weekday"
+msgid "Tue"
+msgstr ""
+
+#: src/format.rs:194 src/ui/charts/heatmap.rs:86
+msgctxt "short weekday"
+msgid "Wed"
+msgstr ""
+
+#: src/format.rs:195
+msgctxt "short weekday"
+msgid "Thu"
+msgstr ""
+
+#: src/format.rs:196 src/ui/charts/heatmap.rs:86
+msgctxt "short weekday"
+msgid "Fri"
+msgstr ""
+
+#: src/format.rs:197
+msgctxt "short weekday"
+msgid "Sat"
+msgstr ""
+
+#: src/format.rs:198
+msgctxt "short weekday"
+msgid "Sun"
+msgstr ""
+
+#: src/format.rs:204
+msgid "January"
+msgstr ""
+
+#: src/format.rs:205
+msgid "February"
+msgstr ""
+
+#: src/format.rs:206
+msgid "March"
+msgstr ""
+
+#: src/format.rs:207
+msgid "April"
+msgstr ""
+
+#: src/format.rs:208
+msgid "May"
+msgstr ""
+
+#: src/format.rs:209
+msgid "June"
+msgstr ""
+
+#: src/format.rs:210
+msgid "July"
+msgstr ""
+
+#: src/format.rs:211
+msgid "August"
+msgstr ""
+
+#: src/format.rs:212
+msgid "September"
+msgstr ""
+
+#: src/format.rs:213
+msgid "October"
+msgstr ""
+
+#: src/format.rs:214
+msgid "November"
+msgstr ""
+
+#: src/format.rs:215
+msgid "December"
+msgstr ""
+
+#: src/format.rs:221
+msgctxt "short month"
+msgid "Jan"
+msgstr ""
+
+#: src/format.rs:222
+msgctxt "short month"
+msgid "Feb"
+msgstr ""
+
+#: src/format.rs:223
+msgctxt "short month"
+msgid "Mar"
+msgstr ""
+
+#: src/format.rs:224
+msgctxt "short month"
+msgid "Apr"
+msgstr ""
+
+#: src/format.rs:225
+msgctxt "short month"
+msgid "May"
+msgstr ""
+
+#: src/format.rs:226
+msgctxt "short month"
+msgid "Jun"
+msgstr ""
+
+#: src/format.rs:227
+msgctxt "short month"
+msgid "Jul"
+msgstr ""
+
+#: src/format.rs:228
+msgctxt "short month"
+msgid "Aug"
+msgstr ""
+
+#: src/format.rs:229
+msgctxt "short month"
+msgid "Sep"
+msgstr ""
+
+#: src/format.rs:230
+msgctxt "short month"
+msgid "Oct"
+msgstr ""
+
+#: src/format.rs:231
+msgctxt "short month"
+msgid "Nov"
+msgstr ""
+
+#: src/format.rs:232
+msgctxt "short month"
+msgid "Dec"
+msgstr ""
+
+#. TRANSLATORS: a chrono date format, like "November 27, 2026". %B and
+#. %b are month names, %A and %a weekday names, all translated here too.
+#: src/format.rs:256
+msgid "%B %-d, %Y"
+msgstr ""
+
+#. TRANSLATORS: a chrono date format for chart labels, like "Nov 27".
+#: src/format.rs:261
+msgid "%b %-d"
+msgstr ""
+
+#: src/limits.rs:117
+#, rust-format
+msgid ""
+"The sign-in saved by the claude command expired on {date}. Running claude "
+"renews it; Claude Desktop keeps its own sign-in, which Lanner can't use."
+msgstr ""
+
+#: src/limits.rs:122
+#, rust-format
+msgid ""
+"The sign-in saved by {command} expired on {date}. Running {command} renews "
+"it."
+msgstr ""
+
+#: src/limits.rs:125
+#, rust-format
+msgid "The saved sign-in no longer works. Run {command} to sign in again."
+msgstr ""
+
+#: src/limits.rs:126
+#, rust-format
+msgid "The check failed: {error}"
+msgstr ""
+
+#. TRANSLATORS: a plan and its price, like "Claude Pro ($20.00 a month)".
+#: src/plans.rs:171
+#, rust-format
+msgid "{agent} {plan} ({amount} a month)"
+msgstr ""
+
+#. TRANSLATORS: what separates the items of a list.
+#: src/plans.rs:178
+msgid ", "
+msgstr ""
+
+#: src/ui/charts/bars.rs:166
+msgid "Total"
+msgstr ""
+
+#: src/ui/charts/bars.rs:170 src/ui/history.rs:308
+msgid "No activity"
+msgstr ""
+
+#: src/ui/charts/composition.rs:70
+#, rust-format
+msgid "Output includes {tokens} reasoning"
+msgstr ""
+
+#: src/ui/charts/context.rs:88
+msgid "Running total"
+msgstr ""
+
+#: src/ui/charts/context.rs:149
+#, rust-format
+msgid "request {n}"
+msgstr ""
+
+#: src/ui/charts/context.rs:172
+#, rust-format
+msgid "Request {n} · {time}"
+msgstr ""
+
+#: src/ui/charts/context.rs:175
+#, rust-format
+msgid ""
+"Context <b>{tokens}</b>  ({cached} cached, {written} written, {new} new)"
+msgstr ""
+
+#: src/ui/charts/context.rs:183
+#, rust-format
+msgid "Output <b>{tokens}</b>"
+msgstr ""
+
+#: src/ui/charts/context.rs:187
+#, rust-format
+msgid "First token after {time}"
+msgstr ""
+
+#: src/ui/charts/context.rs:193
+#, rust-format
+msgid "API value <b>{amount}</b>"
+msgstr ""
+
+#: src/ui/charts/context.rs:196
+#, rust-format
+msgid "{amount} so far"
+msgstr ""
+
+#. TRANSLATORS: the two ends of the heatmap's color scale.
+#: src/ui/charts/heatmap.rs:128
+msgid "Less"
+msgstr ""
+
+#: src/ui/charts/heatmap.rs:128
+msgid "More"
+msgstr ""
+
+#: src/ui/charts/ranked.rs:46
+msgid "Nothing in this range"
+msgstr ""
+
+#: src/ui/charts/strip.rs:58
+#, rust-format
+msgid ""
+"Median <b>{median}</b>\n"
+"Middle half {p25} – {p75}\n"
+"10th–90th percentile {p10} – {p90}\n"
+"<small>{n} request measured</small>"
+msgid_plural ""
+"Median <b>{median}</b>\n"
+"Middle half {p25} – {p75}\n"
+"10th–90th percentile {p10} – {p90}\n"
+"<small>{n} requests measured</small>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/charts/timeline.rs:149 src/ui/history.rs:84 src/ui/history.rs:92
+#: src/ui/models.rs:142 src/ui/session.rs:87 src/ui/today.rs:102
+#: src/ui/today.rs:144
+msgid "Requests"
+msgstr ""
+
+#: src/ui/charts/timeline.rs:151
+#, rust-format
+msgid "peak {n} / {minutes} min"
+msgstr ""
+
+#: src/ui/history.rs:50 src/ui/history.rs:90
+msgid "Daily API value"
+msgstr ""
+
+#: src/ui/history.rs:51
+msgid "Weekly API value"
+msgstr ""
+
+#: src/ui/history.rs:52
+msgid "Daily tokens"
+msgstr ""
+
+#: src/ui/history.rs:53
+msgid "Weekly tokens"
+msgstr ""
+
+#: src/ui/history.rs:54
+msgid "Daily requests"
+msgstr ""
+
+#: src/ui/history.rs:55
+msgid "Weekly requests"
+msgstr ""
+
+#: src/ui/history.rs:62
+#, rust-format
+msgid "{amount} · {tokens} tokens · {n} request"
+msgid_plural "{amount} · {tokens} tokens · {n} requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/history.rs:72 src/ui/window.rs:47 src/ui/window.rs:431
+msgid "History"
+msgstr ""
+
+#: src/ui/history.rs:76 src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "30 days"
+msgstr ""
+
+#: src/ui/history.rs:76 src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "7 days"
+msgstr ""
+
+#: src/ui/history.rs:76 src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "90 days"
+msgstr ""
+
+#: src/ui/history.rs:76
+msgid "Year"
+msgstr ""
+
+#: src/ui/history.rs:82 src/ui/history.rs:92 src/ui/models.rs:144
+#: src/ui/session.rs:77 src/ui/session.rs:212 src/ui/today.rs:100
+#: src/ui/today.rs:149
+msgid "API value"
+msgstr ""
+
+#: src/ui/history.rs:83 src/ui/history.rs:92 src/ui/models.rs:143
+#: src/ui/session.rs:89 src/ui/today.rs:101 src/ui/today.rs:145
+msgid "Tokens"
+msgstr ""
+
+#: src/ui/history.rs:85
+msgid "Active days"
+msgstr ""
+
+#: src/ui/history.rs:107
+msgid "Past year"
+msgstr ""
+
+#: src/ui/history.rs:118
+msgid "Projects by API value"
+msgstr ""
+
+#: src/ui/history.rs:123
+msgid "Models by API value"
+msgstr ""
+
+#: src/ui/history.rs:203
+#, rust-format
+msgid "{amount} per day"
+msgstr ""
+
+#: src/ui/history.rs:207
+#, rust-format
+msgid "{times} plan cost"
+msgstr ""
+
+#: src/ui/history.rs:209
+#, rust-format
+msgid ""
+"Plans: {list} ({amount}). Each counts from the day its agent first shows up "
+"in the logs. Change them in Preferences."
+msgstr ""
+
+#: src/ui/history.rs:217 src/ui/session.rs:93 src/ui/today.rs:325
+#, rust-format
+msgid "{percent} cache hit"
+msgstr ""
+
+#: src/ui/history.rs:220 src/ui/today.rs:328
+#, rust-format
+msgid "{tokens} output"
+msgstr ""
+
+#: src/ui/history.rs:225 src/ui/sessions.rs:167 src/ui/today.rs:339
+#, rust-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/history.rs:227
+#, rust-format
+msgid "{n} per active day"
+msgstr ""
+
+#: src/ui/history.rs:233
+#, rust-format
+msgid "On a {n}-day streak, your longest"
+msgstr ""
+
+#: src/ui/history.rs:235
+#, rust-format
+msgid "On a {n}-day streak · best {best}"
+msgstr ""
+
+#: src/ui/history.rs:237
+#, rust-format
+msgid "Longest streak {n} day"
+msgid_plural "Longest streak {n} days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: after the number of active days, like "23 of 30".
+#: src/ui/history.rs:240
+#, rust-format
+msgid "of {n}"
+msgstr ""
+
+#: src/ui/history.rs:276 src/ui/history.rs:368
+#, rust-format
+msgid "{n} active day"
+msgid_plural "{n} active days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/history.rs:285
+msgid "No project"
+msgstr ""
+
+#. TRANSLATORS: a chrono date format, like "Fri, Nov 27 2026".
+#: src/ui/history.rs:306 src/ui/session.rs:44
+msgid "%a, %b %-d %Y"
+msgstr ""
+
+#. TRANSLATORS: a chrono date format, like "Fri, Nov 27".
+#: src/ui/history.rs:323 src/ui/history.rs:416
+msgid "%a, %b %-d"
+msgstr ""
+
+#: src/ui/history.rs:327
+msgid "Click to open the day"
+msgstr ""
+
+#. TRANSLATORS: a chrono date format for short chart labels, like "Fri 27".
+#: src/ui/history.rs:339
+msgid "%a %-d"
+msgstr ""
+
+#: src/ui/history.rs:394
+#, rust-format
+msgid "{n} session · mostly {agent}"
+msgid_plural "{n} sessions · mostly {agent}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/history.rs:415 src/ui/history.rs:428
+msgid "Busiest day"
+msgstr ""
+
+#: src/ui/history.rs:418 src/ui/history.rs:459
+#, rust-format
+msgid "{n} request · {amount}"
+msgid_plural "{n} requests · {amount}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/history.rs:428
+msgid "No activity yet"
+msgstr ""
+
+#: src/ui/history.rs:438
+msgid "Peak hour"
+msgstr ""
+
+#: src/ui/history.rs:440
+#, rust-format
+msgid "{percent} of requests start in this hour"
+msgstr ""
+
+#: src/ui/history.rs:454
+msgid "Busiest session"
+msgstr ""
+
+#: src/ui/history.rs:477
+msgid "Fastest model"
+msgstr ""
+
+#: src/ui/history.rs:480
+#, rust-format
+msgid "{speed} tok/s median over {n} request"
+msgid_plural "{speed} tok/s median over {n} requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/mod.rs:107
+#, rust-format
+msgid "Could not save settings: {error}"
+msgstr ""
+
+#: src/ui/mod.rs:319
+msgid "Reading agent logs…"
+msgstr ""
+
+#: src/ui/mod.rs:326 src/ui/mod.rs:380
+msgid "Updating prices…"
+msgstr ""
+
+#: src/ui/mod.rs:329 src/ui/mod.rs:386
+#, rust-format
+msgid "Could not update prices: {error}"
+msgstr ""
+
+#: src/ui/mod.rs:374
+msgid "Rescanning…"
+msgstr ""
+
+#: src/ui/mod.rs:384
+#, rust-format
+msgid "Prices updated · {n} models"
+msgstr ""
+
+#: src/ui/models.rs:49 src/ui/today.rs:138 src/ui/window.rs:48
+#: src/ui/window.rs:432
+msgid "Models"
+msgstr ""
+
+#: src/ui/models.rs:51
+msgid ""
+"Output speed is decode tok/s after the first token. Bars show P10–P90 "
+"(thin), P25–P75 (thick), and median (tick)."
+msgstr ""
+
+#: src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "All"
+msgstr ""
+
+#: src/ui/models.rs:98 src/ui/today.rs:384
+#, rust-format
+msgid "{n} model"
+msgid_plural "{n} models"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/models.rs:99 src/ui/sessions.rs:196
+#, rust-format
+msgid "{n} request"
+msgid_plural "{n} requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/models.rs:141 src/ui/session.rs:196 src/ui/today.rs:143
+msgid "Model"
+msgstr ""
+
+#: src/ui/models.rs:145
+msgid "Per request"
+msgstr ""
+
+#: src/ui/models.rs:146 src/ui/today.rs:146
+msgid "Cache hit"
+msgstr ""
+
+#: src/ui/models.rs:147
+msgid "Output speed, tok/s"
+msgstr ""
+
+#: src/ui/models.rs:148 src/ui/models.rs:150
+msgid "Median"
+msgstr ""
+
+#: src/ui/models.rs:149
+msgid "First token, s"
+msgstr ""
+
+#: src/ui/models.rs:156 src/ui/today.rs:371
+msgid "unpriced"
+msgstr ""
+
+#: src/ui/models.rs:174
+#, rust-format
+msgid "{n} session · last used {time}"
+msgid_plural "{n} sessions · last used {time}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/models.rs:193
+msgid "No requests in this range"
+msgstr ""
+
+#: src/ui/preferences.rs:66 src/ui/window.rs:81 src/ui/window.rs:445
+msgid "Preferences"
+msgstr ""
+
+#: src/ui/preferences.rs:71
+msgid "Plan Limits"
+msgstr ""
+
+#: src/ui/preferences.rs:73
+msgid "Check Now"
+msgstr ""
+
+#: src/ui/preferences.rs:78
+msgid ""
+"Queries Anthropic and OpenAI directly so limits include other devices. Reads "
+"local claude and codex CLI sign-ins only — never stored, renewed, or sent "
+"elsewhere. Claude Desktop keeps its sign-in inside the app and cannot be "
+"read."
+msgstr ""
+
+#: src/ui/preferences.rs:81
+msgid "Check limits online"
+msgstr ""
+
+#: src/ui/preferences.rs:81
+msgid "Every 5 minutes using local CLI sign-in"
+msgstr ""
+
+#: src/ui/preferences.rs:93
+msgid "Compare your subscription cost with API value."
+msgstr ""
+
+#: src/ui/preferences.rs:93
+msgid "Plans"
+msgstr ""
+
+#: src/ui/preferences.rs:105
+msgid "Price per month"
+msgstr ""
+
+#: src/ui/preferences.rs:106
+msgid "US dollars"
+msgstr ""
+
+#: src/ui/preferences.rs:111
+msgid "Last 30 days"
+msgstr ""
+
+#: src/ui/preferences.rs:165
+#, rust-format
+msgid "Detected: {plan}"
+msgstr ""
+
+#: src/ui/preferences.rs:166
+msgid "Not set"
+msgstr ""
+
+#: src/ui/preferences.rs:169
+msgid "Other plan"
+msgstr ""
+
+#: src/ui/preferences.rs:169
+msgid "Pay per token"
+msgstr ""
+
+#: src/ui/preferences.rs:232
+#, rust-format
+msgid "From {app}'s settings · {amount} a month at list price"
+msgstr ""
+
+#: src/ui/preferences.rs:234
+#, rust-format
+msgid "From {app}'s settings (no list price — pick Other plan to set one)"
+msgstr ""
+
+#: src/ui/preferences.rs:236
+msgid "Excluded from plan comparison"
+msgstr ""
+
+#: src/ui/preferences.rs:237
+msgid "Billed at API prices"
+msgstr ""
+
+#: src/ui/preferences.rs:255 src/ui/today.rs:412 src/ui/today.rs:420
+msgid "Checking…"
+msgstr ""
+
+#: src/ui/preferences.rs:262 src/ui/today.rs:453
+#, rust-format
+msgid "{name} plan"
+msgstr ""
+
+#. TRANSLATORS: when a limit was last checked online, like "checked 2 min ago".
+#: src/ui/preferences.rs:263 src/ui/today.rs:458
+#, rust-format
+msgid "checked {time}"
+msgstr ""
+
+#: src/ui/preferences.rs:265 src/ui/today.rs:409
+#, rust-format
+msgid "Checked {time}"
+msgstr ""
+
+#: src/ui/preferences.rs:269
+msgid "Not signed in with a ChatGPT account"
+msgstr ""
+
+#: src/ui/preferences.rs:270
+msgid "Not signed in with a Claude account"
+msgstr ""
+
+#: src/ui/preferences.rs:273
+msgid "Not checked yet"
+msgstr ""
+
+#: src/ui/preferences.rs:285
+#, rust-format
+msgid ""
+"Plans cost {plans}; the work done on them is worth {value} at API prices "
+"({times})"
+msgstr ""
+
+#: src/ui/preferences.rs:288
+msgid "Only pay-per-token agents: the API value is the bill"
+msgstr ""
+
+#: src/ui/preferences.rs:289
+msgid "Pick a plan above to compare its price with the API value"
+msgstr ""
+
+#: src/ui/prices.rs:42
+msgid "Prices"
+msgstr ""
+
+#: src/ui/prices.rs:47
+msgid "From models.dev and OpenRouter."
+msgstr ""
+
+#: src/ui/prices.rs:47
+msgid "Price List"
+msgstr ""
+
+#: src/ui/prices.rs:51
+#, rust-format
+msgid "{n} model · updated {time}"
+msgid_plural "{n} models · updated {time}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/prices.rs:55
+msgid "Not downloaded yet"
+msgstr ""
+
+#: src/ui/prices.rs:59
+#, rust-format
+msgid "Last update failed: {error}"
+msgstr ""
+
+#: src/ui/prices.rs:61
+msgid "Catalog"
+msgstr ""
+
+#: src/ui/prices.rs:62
+msgid "Update"
+msgstr ""
+
+#: src/ui/prices.rs:68
+msgid "Updating…"
+msgstr ""
+
+#: src/ui/prices.rs:75
+msgid "Overrides"
+msgstr ""
+
+#: src/ui/prices.rs:76
+msgid "Open"
+msgstr ""
+
+#: src/ui/prices.rs:85
+#, rust-format
+msgid "Could not create {path}: {error}"
+msgstr ""
+
+#: src/ui/prices.rs:95
+#, rust-format
+msgid "Could not open the file: {error}"
+msgstr ""
+
+#: src/ui/prices.rs:102
+msgid "Reload after editing"
+msgstr ""
+
+#: src/ui/prices.rs:110
+msgid "Overrides reloaded"
+msgstr ""
+
+#: src/ui/prices.rs:118
+msgid "Unpriced Models"
+msgstr ""
+
+#: src/ui/prices.rs:120
+msgid "Every model in your logs has a price."
+msgstr ""
+
+#: src/ui/prices.rs:122
+msgid ""
+"Counted as $0 until mapped to a catalog model (e.g. gemini-3-pro-preview)."
+msgstr ""
+
+#: src/ui/prices.rs:130
+#, rust-format
+msgid "{n} request, {tokens} tokens"
+msgid_plural "{n} requests, {tokens} tokens"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/prices.rs:145
+#, rust-format
+msgid "No price found for “{model}”."
+msgstr ""
+
+#: src/ui/prices.rs:148
+#, rust-format
+msgid "Try {list}."
+msgstr ""
+
+#: src/ui/prices.rs:161
+#, rust-format
+msgid "{model} is now priced as {target}"
+msgstr ""
+
+#: src/ui/prices.rs:163
+#, rust-format
+msgid "Could not save: {error}"
+msgstr ""
+
+#: src/ui/session.rs:32
+msgid "No requests recorded for this session"
+msgstr ""
+
+#: src/ui/session.rs:49
+msgid "Copy session ID"
+msgstr ""
+
+#: src/ui/session.rs:56
+msgid "Session ID copied"
+msgstr ""
+
+#: src/ui/session.rs:60
+msgid "Copy Resume Command"
+msgstr ""
+
+#: src/ui/session.rs:67
+msgid "Resume command copied"
+msgstr ""
+
+#: src/ui/session.rs:81
+#, rust-format
+msgid "{amount} saved by caching"
+msgstr ""
+
+#: src/ui/session.rs:84
+#, rust-format
+msgid "{n} unpriced"
+msgid_plural "{n} unpriced"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/session.rs:88
+#, rust-format
+msgid "over {time}"
+msgstr ""
+
+#: src/ui/session.rs:95
+msgid "Peak context"
+msgstr ""
+
+#: src/ui/session.rs:99
+#, rust-format
+msgid "{tokens} output in total"
+msgstr ""
+
+#: src/ui/session.rs:101 src/ui/today.rs:103
+msgid "Output speed"
+msgstr ""
+
+#: src/ui/session.rs:102
+#, rust-format
+msgid "first token in {time}"
+msgstr ""
+
+#: src/ui/session.rs:117
+#, rust-format
+msgid "Models: {list}"
+msgstr ""
+
+#: src/ui/session.rs:126
+#, rust-format
+msgid "{n} subagent conversation"
+msgid_plural "{n} subagent conversations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/session.rs:135
+msgid "Context per request"
+msgstr ""
+
+#. TRANSLATORS: the main conversation of a session, as opposed to its subagents.
+#: src/ui/session.rs:148
+msgid "main"
+msgstr ""
+
+#: src/ui/session.rs:154
+#, rust-format
+msgid "subagent {id}"
+msgstr ""
+
+#: src/ui/session.rs:191
+msgid "Time"
+msgstr ""
+
+#: src/ui/session.rs:193
+msgid "Conversation"
+msgstr ""
+
+#: src/ui/session.rs:200
+msgid "Context"
+msgstr ""
+
+#: src/ui/session.rs:201
+msgid "Cached"
+msgstr ""
+
+#. TRANSLATORS: a table column: cache tokens written by a request.
+#: src/ui/session.rs:206
+msgid "Written"
+msgstr ""
+
+#. TRANSLATORS: a table column: input tokens that were not cached.
+#: src/ui/session.rs:208
+msgid "New"
+msgstr ""
+
+#: src/ui/session.rs:209 src/ui/theme.rs:70
+msgid "Output"
+msgstr ""
+
+#: src/ui/session.rs:210 src/ui/today.rs:148
+msgid "First token"
+msgstr ""
+
+#: src/ui/session.rs:215
+#, rust-format
+msgid "{amount} · {n} call"
+msgid_plural "{amount} · {n} calls"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/sessions.rs:39 src/ui/window.rs:49 src/ui/window.rs:433
+msgid "Sessions"
+msgstr ""
+
+#: src/ui/sessions.rs:48
+msgid "Search titles, projects, models"
+msgstr ""
+
+#: src/ui/sessions.rs:49
+msgid "All agents"
+msgstr ""
+
+#: src/ui/sessions.rs:75
+msgid "No sessions"
+msgstr ""
+
+#: src/ui/sessions.rs:76
+msgid "Nothing matches these filters."
+msgstr ""
+
+#: src/ui/sessions.rs:199 src/ui/today.rs:607
+#, rust-format
+msgid "{n} subagent"
+msgid_plural "{n} subagents"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/sessions.rs:222
+#, rust-format
+msgid "Today {time}"
+msgstr ""
+
+#: src/ui/sessions.rs:224
+#, rust-format
+msgid "Yesterday {time}"
+msgstr ""
+
+#. TRANSLATORS: a chrono format for a day this week, like "Fri"; the time follows.
+#: src/ui/sessions.rs:227
+msgid "%a"
+msgstr ""
+
+#: src/ui/sessions.rs:231
+msgid "%b %-d, %Y"
+msgstr ""
+
+#: src/ui/theme.rs:70
+msgid "Cache read"
+msgstr ""
+
+#: src/ui/theme.rs:70
+msgid "Cache write"
+msgstr ""
+
+#: src/ui/theme.rs:70
+msgid "New input"
+msgstr ""
+
+#: src/ui/today.rs:78
+msgid "Previous day (Alt+←)"
+msgstr ""
+
+#: src/ui/today.rs:80
+msgid "Back to today (Alt+Home)"
+msgstr ""
+
+#: src/ui/today.rs:82
+msgid "Next day (Alt+→)"
+msgstr ""
+
+#: src/ui/today.rs:91
+msgid "Go to a day"
+msgstr ""
+
+#: src/ui/today.rs:110
+msgid "Rate limits"
+msgstr ""
+
+#: src/ui/today.rs:115
+msgid "Check now"
+msgstr ""
+
+#: src/ui/today.rs:117
+msgid "Check Online…"
+msgstr ""
+
+#: src/ui/today.rs:120
+msgid "Check live limits from Anthropic and OpenAI instead of local logs"
+msgstr ""
+
+#: src/ui/today.rs:131
+msgid "Activity"
+msgstr ""
+
+#: src/ui/today.rs:147
+msgid "Speed"
+msgstr ""
+
+#: src/ui/today.rs:314
+#, rust-format
+msgid "last request {time}"
+msgstr ""
+
+#: src/ui/today.rs:336
+#, rust-format
+msgid "{n} agent"
+msgid_plural "{n} agents"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/today.rs:346
+#, rust-format
+msgid "first token in {time} (median)"
+msgstr ""
+
+#: src/ui/today.rs:349
+msgid "No timing data"
+msgstr ""
+
+#: src/ui/today.rs:403
+#, rust-format
+msgid "{agent}: {problem}"
+msgstr ""
+
+#: src/ui/today.rs:410
+#, rust-format
+msgid "Checked online at {time}"
+msgstr ""
+
+#: src/ui/today.rs:431
+msgid "5-hour"
+msgstr ""
+
+#: src/ui/today.rs:432
+msgid "Weekly"
+msgstr ""
+
+#: src/ui/today.rs:433
+#, rust-format
+msgid "{n}-day"
+msgstr ""
+
+#: src/ui/today.rs:434
+#, rust-format
+msgid "{n}-hour"
+msgstr ""
+
+#: src/ui/today.rs:435
+#, rust-format
+msgid "{n}-minute"
+msgstr ""
+
+#. TRANSLATORS: when a limit was last written to an agent's logs, like "logged 3 h ago".
+#: src/ui/today.rs:461
+#, rust-format
+msgid "logged {time}"
+msgstr ""
+
+#: src/ui/today.rs:479
+msgid "not used yet"
+msgstr ""
+
+#: src/ui/today.rs:479
+#, rust-format
+msgid "resets in {time}"
+msgstr ""
+
+#: src/ui/today.rs:490
+#, rust-format
+msgid "{used}% of the {window} window used, {passed}% of its time gone."
+msgstr ""
+
+#: src/ui/today.rs:493
+#, rust-format
+msgid "{used}% of the {window} window used."
+msgstr ""
+
+#: src/ui/today.rs:496
+msgid "At this pace it runs out before it resets."
+msgstr ""
+
+#: src/ui/today.rs:502
+#, rust-format
+msgid "Checked online {time}."
+msgstr ""
+
+#: src/ui/today.rs:504
+#, rust-format
+msgid "Last seen in {agent}'s logs {time}."
+msgstr ""
+
+#: src/ui/today.rs:516
+#, rust-format
+msgid "Resets at {time}."
+msgstr ""
+
+#: src/ui/today.rs:517
+#, rust-format
+msgid "Resets tomorrow at {time}."
+msgstr ""
+
+#: src/ui/today.rs:518 src/ui/today.rs:519
+#, rust-format
+msgid "Resets on {day} at {time}."
+msgstr ""
+
+#: src/ui/today.rs:537
+msgid "No agent activity on this day"
+msgstr ""
+
+#: src/ui/today.rs:537
+msgid "No agent activity yet today"
+msgstr ""
+
+#: src/ui/today.rs:578
+#, rust-format
+msgid "<b>{n}</b> request"
+msgid_plural "<b>{n}</b> requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/today.rs:620
+msgid "Click for details"
+msgstr ""
+
+#: src/ui/today.rs:640
+#, rust-format
+msgid "{n} request · {tokens} tokens · <b>{amount}</b>"
+msgid_plural "{n} requests · {tokens} tokens · <b>{amount}</b>"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/today.rs:662
+#, rust-format
+msgid "{n} smaller session"
+msgid_plural "{n} smaller sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/today.rs:666
+msgid "All of them are listed on the Sessions page"
+msgstr ""
+
+#: src/ui/today.rs:671
+#, rust-format
+msgid "{n} more session"
+msgid_plural "{n} more sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/widgets.rs:12
+msgid ""
+"Cost at provider API prices. On a flat-rate plan, read this as usage value "
+"rather than a bill."
+msgstr ""
+
+#: src/ui/window.rs:61 src/ui/window.rs:352
+msgid "Idle"
+msgstr ""
+
+#: src/ui/window.rs:76
+msgid "Rescan Logs"
+msgstr ""
+
+#: src/ui/window.rs:77
+msgid "Update Prices"
+msgstr ""
+
+#: src/ui/window.rs:78
+msgid "Prices…"
+msgstr ""
+
+#: src/ui/window.rs:82
+msgid "Keyboard Shortcuts"
+msgstr ""
+
+#: src/ui/window.rs:83
+msgid "About Lanner"
+msgstr ""
+
+#: src/ui/window.rs:89
+msgid "Main Menu"
+msgstr ""
+
+#: src/ui/window.rs:94
+msgid "Set Prices"
+msgstr ""
+
+#: src/ui/window.rs:354
+#, rust-format
+msgid "Last request {time}"
+msgstr ""
+
+#: src/ui/window.rs:355
+msgid "No requests yet"
+msgstr ""
+
+#: src/ui/window.rs:361
+msgid "Live"
+msgstr ""
+
+#. TRANSLATORS: shown when several sessions are active at once.
+#: src/ui/window.rs:364
+#, rust-format
+msgid "Live · {n}"
+msgstr ""
+
+#: src/ui/window.rs:373
+msgid "Active in the last 3 minutes:"
+msgstr ""
+
+#: src/ui/window.rs:388
+#, rust-format
+msgid "{model} has no price, so {n} request counts as $0"
+msgid_plural "{model} has no price, so {n} requests count as $0"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/window.rs:394
+#, rust-format
+msgid "{count} models have no price, so {n} request counts as $0"
+msgid_plural "{count} models have no price, so {n} requests count as $0"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/window.rs:412
+msgid ""
+"Watches your AI coding agents: what their work is worth at API prices, how "
+"fast they answer, and where the tokens go. Reads local logs from Claude "
+"Code, Codex, Antigravity, Grok and Pi. Nothing leaves your computer except "
+"price list downloads and, if you turn them on, limit checks with the agents' "
+"own providers."
+msgstr ""
+
+#. TRANSLATORS: put your name here, like "Ada Lovelace" or "Ada Lovelace https://example.org".
+#: src/ui/window.rs:419
+msgid "translator-credits"
+msgstr ""
+
+#: src/ui/window.rs:428
+msgid "Navigation"
+msgstr ""
+
+#: src/ui/window.rs:434
+msgid "Previous day"
+msgstr ""
+
+#: src/ui/window.rs:435
+msgid "Next day"
+msgstr ""
+
+#: src/ui/window.rs:436
+msgid "Back to today"
+msgstr ""
+
+#: src/ui/window.rs:437
+msgid "Search sessions"
+msgstr ""
+
+#: src/ui/window.rs:442
+msgid "General"
+msgstr ""
+
+#: src/ui/window.rs:444
+msgid "Rescan logs"
+msgstr ""
+
+#: src/ui/window.rs:446
+msgid "Keyboard shortcuts"
+msgstr ""
+
+#: src/ui/window.rs:447
+msgid "Close window"
+msgstr ""
+
+#: src/ui/window.rs:448
+msgid "Quit"
+msgstr ""

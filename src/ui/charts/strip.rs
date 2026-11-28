@@ -4,6 +4,7 @@
 use gtk::prelude::*;
 
 use crate::analytics::Quantiles;
+use crate::i18n::{fill, trn};
 use crate::model::Agent;
 use crate::ui::theme::{self, Align, Ink};
 
@@ -52,15 +53,15 @@ pub fn strip(q: Option<Quantiles>, scale: Scale, agent: Agent, fmt: fn(f64) -> S
         theme::fill(cr);
     });
     if let Some(q) = q {
-        area.set_tooltip_markup(Some(&format!(
-            "Median <b>{}</b>\nMiddle half {} – {}\n10th–90th percentile {} – {}\n<small>{} requests measured</small>",
-            fmt(q.p50),
-            fmt(q.p25),
-            fmt(q.p75),
-            fmt(q.p10),
-            fmt(q.p90),
-            q.n
-        )));
+        let text = fill(
+            trn(
+                "Median <b>{median}</b>\nMiddle half {p25} – {p75}\n10th–90th percentile {p10} – {p90}\n<small>{n} request measured</small>",
+                "Median <b>{median}</b>\nMiddle half {p25} – {p75}\n10th–90th percentile {p10} – {p90}\n<small>{n} requests measured</small>",
+                q.n as u64,
+            ),
+            &[("median", &fmt(q.p50)), ("p25", &fmt(q.p25)), ("p75", &fmt(q.p75)), ("p10", &fmt(q.p10)), ("p90", &fmt(q.p90)), ("n", &q.n)],
+        );
+        area.set_tooltip_markup(Some(&text));
     }
     area
 }

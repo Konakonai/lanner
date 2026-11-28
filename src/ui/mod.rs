@@ -7,6 +7,7 @@
 mod charts;
 mod history;
 mod models;
+mod preferences;
 mod prices;
 mod session;
 mod sessions;
@@ -15,9 +16,10 @@ mod today;
 mod widgets;
 mod window;
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::path::PathBuf;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
@@ -26,9 +28,13 @@ use gtk::{gdk, glib};
 use notify::Watcher;
 
 use crate::Paths;
+use crate::i18n::{fill, tr};
 use crate::ingest::{Dataset, Engine};
+use crate::limits::{self, Snapshot};
 use crate::model::Agent;
+use crate::plans;
 use crate::pricing::Catalog;
+use crate::settings::Settings;
 
 pub const APP_ID: &str = "io.github.konakonai.Lanner";
 
@@ -37,6 +43,15 @@ pub enum ToWorker {
     Rescan,
     RefreshPrices,
     Rebuild,
+    /// A new online limit check, or none once checks are turned off.
+    Limits(Option<Snapshot>),
+}
+
+pub enum ToLimits {
+    /// Turns online limit checks on or off.
+    Enable(bool),
+    /// Checks again right away.
+    Now,
 }
 
 pub enum ToUi {
@@ -50,7 +65,15 @@ pub struct Ctx {
     pub ds: RefCell<Rc<Dataset>>,
     pub catalog: Catalog,
     pub worker: mpsc::Sender<ToWorker>,
+    pub limits: mpsc::Sender<ToLimits>,
     pub nav: RefCell<Option<Rc<window::Window>>>,
+    pub settings: RefCell<Settings>,
+    config_dir: PathBuf,
+    /// Claude's plan, read once: `.claude.json` can be large.
+    pub claude_plan: Option<plans::Detected>,
+    /// When the user last asked for a limit check, unix ms.
+    pub limits_asked: Cell<i64>,
+    pub prefs: RefCell<Weak<preferences::Preferences>>,
 }
 
 impl Ctx {
@@ -60,6 +83,46 @@ impl Ctx {
 
     pub fn send(&self, m: ToWorker) {
         let _ = self.worker.send(m);
+    }
+
+    pub fn check_limits_now(&self) {
+        self.limits_asked.set(chrono::Utc::now().timestamp_millis());
+        let _ = self.limits.send(ToLimits::Now);
+    }
+
+    pub fn set_online_limits(&self, on: bool) {
+        if self.settings.borrow().online_limits == on {
+            return;
+        }
+        self.settings.borrow_mut().online_limits = on;
+        self.save_settings();
+        if on {
+            self.limits_asked.set(chrono::Utc::now().timestamp_millis());
+        }
+        let _ = self.limits.send(ToLimits::Enable(on));
+    }
+
+    pub fn save_settings(&self) {
+        if let Err(e) = self.settings.borrow().save(&self.config_dir) {
+            self.toast(&fill(tr("Could not save settings: {error}"), &[("error", &e)]));
+        }
+    }
+
+    /// Plans found in the agents' own files.
+    pub fn detected(&self) -> Vec<plans::Detected> {
+        let codex = plans::codex_plan(&self.ds()).as_deref().and_then(plans::detect_codex);
+        self.claude_plan.clone().into_iter().chain(codex).collect()
+    }
+
+    pub fn billings(&self) -> HashMap<Agent, plans::Billing> {
+        plans::billings(&self.settings.borrow(), &self.detected())
+    }
+
+    /// Redraws everything after a settings change.
+    pub fn refresh_views(&self) {
+        if let Some(w) = self.window() {
+            w.refresh(self);
+        }
     }
 
     pub fn window(&self) -> Option<Rc<window::Window>> {
@@ -87,6 +150,7 @@ impl Ctx {
 }
 
 pub fn run(paths: Paths, catalog: Catalog) -> std::process::ExitCode {
+    crate::i18n::init();
     // Single instance: launching again raises the existing window instead of
     // starting a second log scanner.
     let app = adw::Application::builder().application_id(APP_ID).build();
@@ -110,19 +174,31 @@ fn load_css() {
 
 fn activate(app: &adw::Application, paths: &Paths, catalog: Catalog) {
     let (to_worker, worker_rx) = mpsc::channel::<ToWorker>();
+    let (to_limits, limits_rx) = mpsc::channel::<ToLimits>();
     let (to_ui, ui_rx) = async_channel::unbounded::<ToUi>();
+    let settings = Settings::load(&paths.config);
+    let online = settings.online_limits;
 
     let ctx = Rc::new(Ctx {
         ds: RefCell::new(Rc::new(Dataset::default())),
         catalog: catalog.clone(),
         worker: to_worker.clone(),
+        limits: to_limits,
         nav: RefCell::new(None),
+        settings: RefCell::new(settings),
+        config_dir: paths.config.clone(),
+        claude_plan: plans::detect_claude(&paths.sources),
+        limits_asked: Cell::new(0),
+        prefs: RefCell::new(Weak::new()),
     });
     let win = window::Window::new(app, &ctx);
     *ctx.nav.borrow_mut() = Some(win.clone());
     win.win.present();
 
-    spawn_worker(paths, catalog, to_worker, worker_rx, to_ui);
+    // Show the last answer at once; a fresh check follows.
+    let cached = if online { limits::load(&paths.cache) } else { None };
+    spawn_limits(paths, online, cached.clone(), limits_rx, to_worker.clone());
+    spawn_worker(paths, catalog, cached, to_worker, worker_rx, to_ui);
 
     let ctx2 = ctx.clone();
     glib::spawn_future_local(async move {
@@ -170,13 +246,62 @@ fn open_from_env(ctx: &Rc<Ctx>) {
             }
         }
         _ if target == "prices" => prices::present(ctx, &w.win),
+        _ if target == "preferences" => preferences::present(ctx),
         _ => w.stack.set_visible_child_name(&target),
     }
+}
+
+/// Asks the providers for limits every few minutes while checks are on.
+fn spawn_limits(paths: &Paths, enabled: bool, cached: Option<Snapshot>, rx: mpsc::Receiver<ToLimits>, worker: mpsc::Sender<ToWorker>) {
+    let loc = paths.sources.clone();
+    let cache = paths.cache.clone();
+    std::thread::Builder::new()
+        .name("lanner-limits".into())
+        .spawn(move || {
+            let mut enabled = enabled;
+            let mut prev = cached.unwrap_or_default();
+            // Reopening the app does not ask again if the last answer is recent.
+            let age = Duration::from_millis((chrono::Utc::now().timestamp_millis() - prev.at).max(0) as u64);
+            let mut due = Instant::now() + limits::INTERVAL.saturating_sub(age);
+            loop {
+                let wait = if enabled { due.saturating_duration_since(Instant::now()) } else { Duration::from_secs(3600) };
+                match rx.recv_timeout(wait) {
+                    Ok(ToLimits::Enable(on)) => {
+                        enabled = on;
+                        due = Instant::now();
+                        if !on {
+                            limits::clear(&cache);
+                            prev = Snapshot::default();
+                            if worker.send(ToWorker::Limits(None)).is_err() {
+                                break;
+                            }
+                        }
+                    }
+                    Ok(ToLimits::Now) => due = Instant::now(),
+                    Err(mpsc::RecvTimeoutError::Timeout) => {}
+                    Err(mpsc::RecvTimeoutError::Disconnected) => break,
+                }
+                if !enabled || Instant::now() < due {
+                    continue;
+                }
+                let plan = plans::detect_claude(&loc).map(|d| d.name);
+                let mut snap = limits::fetch(&loc, plan);
+                snap.carry_over(&prev);
+                limits::save(&cache, &snap);
+                prev = snap.clone();
+                if worker.send(ToWorker::Limits(Some(snap))).is_err() {
+                    break;
+                }
+                due = Instant::now() + limits::INTERVAL;
+            }
+        })
+        .expect("spawn limits thread");
 }
 
 fn spawn_worker(
     paths: &Paths,
     catalog: Catalog,
+    online: Option<Snapshot>,
     to_self: mpsc::Sender<ToWorker>,
     rx: mpsc::Receiver<ToWorker>,
     ui: async_channel::Sender<ToUi>,
@@ -190,17 +315,18 @@ fn spawn_worker(
                 let _ = ui.send_blocking(m);
             };
             let mut engine = Engine::open(&loc, &cache);
-            send(ToUi::Busy(Some("Reading agent logs…".into())));
+            engine.set_online(online);
+            send(ToUi::Busy(Some(tr("Reading agent logs…").into())));
             engine.full_scan();
             send(ToUi::Data(engine.build(&catalog)));
             send(ToUi::Busy(None));
 
             let stale = |c: &Catalog| c.is_stale(chrono::Utc::now().timestamp());
             if stale(&catalog) {
-                send(ToUi::Busy(Some("Updating prices…".into())));
+                send(ToUi::Busy(Some(tr("Updating prices…").into())));
                 match catalog.refresh() {
                     Ok(_) => send(ToUi::Data(engine.build(&catalog))),
-                    Err(e) => send(ToUi::Toast(format!("Could not update prices: {e}"))),
+                    Err(e) => send(ToUi::Toast(fill(tr("Could not update prices: {error}"), &[("error", &e)]))),
                 }
                 send(ToUi::Busy(None));
             }
@@ -245,24 +371,28 @@ fn spawn_worker(
                         }
                     }
                     Ok(ToWorker::Rescan) => {
-                        send(ToUi::Busy(Some("Rescanning…".into())));
+                        send(ToUi::Busy(Some(tr("Rescanning…").into())));
                         engine.full_scan();
                         send(ToUi::Data(engine.build(&catalog)));
                         send(ToUi::Busy(None));
                     }
                     Ok(ToWorker::RefreshPrices) => {
-                        send(ToUi::Busy(Some("Updating prices…".into())));
+                        send(ToUi::Busy(Some(tr("Updating prices…").into())));
                         match catalog.refresh() {
                             Ok(n) => {
                                 send(ToUi::Data(engine.build(&catalog)));
-                                send(ToUi::Toast(format!("Prices updated · {n} models")));
+                                send(ToUi::Toast(fill(tr("Prices updated · {n} models"), &[("n", &n)])));
                             }
-                            Err(e) => send(ToUi::Toast(format!("Could not update prices: {e}"))),
+                            Err(e) => send(ToUi::Toast(fill(tr("Could not update prices: {error}"), &[("error", &e)]))),
                         }
                         send(ToUi::Busy(None));
                     }
                     Ok(ToWorker::Rebuild) => {
                         catalog.reload_overrides();
+                        send(ToUi::Data(engine.build(&catalog)));
+                    }
+                    Ok(ToWorker::Limits(snap)) => {
+                        engine.set_online(snap);
                         send(ToUi::Data(engine.build(&catalog)));
                     }
                     Err(mpsc::RecvTimeoutError::Timeout) => {

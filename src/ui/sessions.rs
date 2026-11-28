@@ -12,6 +12,7 @@ use super::today::{now_ms, one_line};
 use super::widgets;
 use crate::analytics::{self, SessionRow};
 use crate::format;
+use crate::i18n::{fill, tr, trn};
 use crate::model::Agent;
 
 pub struct SessionsPage {
@@ -35,17 +36,17 @@ impl SessionsPage {
         bar.set_margin_bottom(0);
         let header = widgets::hbox(12);
         let titles = widgets::vbox(0);
-        titles.append(&widgets::label("Sessions", &["day-title"]));
+        titles.append(&widgets::label(tr("Sessions"), &["day-title"]));
         let summary = widgets::label("", &["day-subtitle"]);
         titles.append(&summary);
         header.append(&titles);
         header.append(&widgets::spacer());
-        let range = widgets::toggles(&[("7d", "7 days"), ("30d", "30 days"), ("90d", "90 days"), ("all", "All")], "30d");
+        let range = widgets::toggles(&[("7d", tr("7 days")), ("30d", tr("30 days")), ("90d", tr("90 days")), ("all", tr("All"))], "30d");
         header.append(&range);
         bar.append(&header);
         let filters = widgets::hbox(10);
-        let search = gtk::SearchEntry::builder().placeholder_text("Search titles, projects, models").hexpand(true).build();
-        let mut names = vec!["All agents"];
+        let search = gtk::SearchEntry::builder().placeholder_text(tr("Search titles, projects, models")).hexpand(true).build();
+        let mut names = vec![tr("All agents")];
         names.extend(Agent::ALL.iter().map(|a| a.label()));
         let agent = gtk::DropDown::from_strings(&names);
         filters.append(&search);
@@ -71,8 +72,8 @@ impl SessionsPage {
 
         let empty = adw::StatusPage::builder()
             .icon_name("system-search-symbolic")
-            .title("No sessions")
-            .description("Nothing matches these filters.")
+            .title(tr("No sessions"))
+            .description(tr("Nothing matches these filters."))
             .build();
         let stack = gtk::Stack::new();
         stack.add_named(&list_clamp, Some("list"));
@@ -160,7 +161,12 @@ impl SessionsPage {
             .map(|r| glib::BoxedAnyObject::new(r.clone()))
             .collect();
         let usd: f64 = hits.iter().map(|o| o.borrow::<Rc<SessionRow>>().totals.usd).sum();
-        self.summary.set_label(&format!("{} sessions · {}", format::count(hits.len() as u64), format::usd(usd)));
+        let n = hits.len() as u64;
+        self.summary.set_label(&format!(
+            "{} · {}",
+            fill(trn("{n} session", "{n} sessions", n), &[("n", &format::count(n))]),
+            format::usd(usd)
+        ));
         self.store.remove_all();
         self.store.extend_from_slice(&hits);
         self.stack.set_visible_child_name(if hits.is_empty() { "empty" } else { "list" });
@@ -187,11 +193,10 @@ fn row_widget(r: &SessionRow) -> gtk::Box {
         let extra = r.models.len().saturating_sub(1);
         sub.push(if extra > 0 { format!("{} +{extra}", r.model) } else { r.model.clone() });
     }
-    sub.push(format!("{} requests", format::count(r.totals.requests)));
-    match r.subagents {
-        0 => {}
-        1 => sub.push("1 subagent".into()),
-        n => sub.push(format!("{n} subagents")),
+    sub.push(fill(trn("{n} request", "{n} requests", r.totals.requests), &[("n", &format::count(r.totals.requests))]));
+    if r.subagents > 0 {
+        let n = r.subagents as u64;
+        sub.push(fill(trn("{n} subagent", "{n} subagents", n), &[("n", &n)]));
     }
     let subtitle = widgets::label(&sub.join(" · "), &["stat-detail"]);
     subtitle.set_ellipsize(gtk::pango::EllipsizeMode::End);
@@ -214,14 +219,15 @@ fn when(ms: i64) -> String {
     let today = analytics::today();
     let days = (today - d).num_days();
     if days == 0 {
-        format!("Today {}", format::clock(ms))
+        fill(tr("Today {time}"), &[("time", &format::clock(ms))])
     } else if days == 1 {
-        format!("Yesterday {}", format::clock(ms))
+        fill(tr("Yesterday {time}"), &[("time", &format::clock(ms))])
     } else if days < 7 {
-        d.format("%a ").to_string() + &format::clock(ms)
+        // TRANSLATORS: a chrono format for a day this week, like "Fri"; the time follows.
+        format!("{} {}", format::date(d, tr("%a")), format::clock(ms))
     } else if now_ms() - ms < 330 * 86_400_000 {
         format::date_short(d)
     } else {
-        d.format("%b %-d, %Y").to_string()
+        format::date(d, tr("%b %-d, %Y"))
     }
 }

@@ -6,6 +6,7 @@ use std::rc::Rc;
 use gtk::prelude::*;
 
 use crate::format;
+use crate::i18n::{fill, tr};
 use crate::model::Tokens;
 use crate::ui::theme::{self, Ink};
 
@@ -62,11 +63,12 @@ impl Composition {
                     return None;
                 }
                 let mut lines = Vec::new();
-                for (name, v) in theme::TOKEN_NAMES.iter().zip(parts(&t)) {
+                for (name, v) in theme::token_names().iter().zip(parts(&t)) {
                     lines.push(format!("{name}  <b>{}</b>  {}", format::tokens(v), format::percent(v as f64 / total as f64)));
                 }
                 if t.reasoning > 0 {
-                    lines.push(format!("<small>Output includes {} reasoning</small>", format::tokens(t.reasoning)));
+                    let text = fill(tr("Output includes {tokens} reasoning"), &[("tokens", &format::tokens(t.reasoning))]);
+                    lines.push(format!("<small>{text}</small>"));
                 }
                 Some(lines.join("\n"))
             });

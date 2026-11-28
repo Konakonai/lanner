@@ -9,6 +9,7 @@ use gtk::gio;
 use super::today::now_ms;
 use super::{Ctx, ToWorker};
 use crate::format;
+use crate::i18n::{fill, tr, trn};
 use crate::model::Agent;
 use crate::pricing::Match;
 
@@ -38,42 +39,41 @@ pub fn unpriced(ctx: &Ctx) -> Vec<(String, Agent, u64, u64)> {
 
 pub fn present(ctx: &Rc<Ctx>, parent: &impl IsA<gtk::Widget>) {
     let dialog = adw::PreferencesDialog::new();
-    dialog.set_title("Prices");
+    dialog.set_title(tr("Prices"));
     dialog.set_search_enabled(false);
     let page = adw::PreferencesPage::new();
     dialog.add(&page);
 
-    let catalog = adw::PreferencesGroup::builder()
-        .title("Price list")
-        .description(
-            "Per-token prices come from models.dev, with OpenRouter filling gaps. First-party providers win when both list a model.",
-        )
-        .build();
+    let catalog = adw::PreferencesGroup::builder().title(tr("Price List")).description(tr("From models.dev and OpenRouter.")).build();
     let (count, fetched, error) = ctx.catalog.status();
     let mut sub = if fetched > 0 {
-        format!("{} models · updated {}", format::count(count as u64), format::ago(fetched * 1000, now_ms()))
+        fill(
+            trn("{n} model · updated {time}", "{n} models · updated {time}", count as u64),
+            &[("n", &format::count(count as u64)), ("time", &format::ago(fetched * 1000, now_ms()))],
+        )
     } else {
-        "Not downloaded yet".to_string()
+        tr("Not downloaded yet").to_string()
     };
     if let Some(e) = error {
-        sub.push_str(&format!("\nLast update failed: {e}"));
+        sub.push('\n');
+        sub.push_str(&fill(tr("Last update failed: {error}"), &[("error", &e)]));
     }
-    let status = adw::ActionRow::builder().title("Catalog").subtitle(&sub).build();
-    let update = gtk::Button::builder().label("Update").valign(gtk::Align::Center).build();
+    let status = adw::ActionRow::builder().title(tr("Catalog")).subtitle(&sub).build();
+    let update = gtk::Button::builder().label(tr("Update")).valign(gtk::Align::Center).build();
     let c = Rc::downgrade(ctx);
     update.connect_clicked(move |b| {
         if let Some(c) = c.upgrade() {
             c.send(ToWorker::RefreshPrices);
             b.set_sensitive(false);
-            b.set_label("Updating…");
+            b.set_label(tr("Updating…"));
         }
     });
     status.add_suffix(&update);
     catalog.add(&status);
 
     let path = ctx.catalog.override_path().to_path_buf();
-    let file_row = adw::ActionRow::builder().title("Overrides").subtitle(path.display().to_string()).subtitle_selectable(true).build();
-    let open = gtk::Button::builder().label("Open").valign(gtk::Align::Center).build();
+    let file_row = adw::ActionRow::builder().title(tr("Overrides")).subtitle(path.display().to_string()).subtitle_selectable(true).build();
+    let open = gtk::Button::builder().label(tr("Open")).valign(gtk::Align::Center).build();
     let c = Rc::downgrade(ctx);
     open.connect_clicked(move |b| {
         if !path.exists() {
@@ -82,7 +82,7 @@ pub fn present(ctx: &Rc<Ctx>, parent: &impl IsA<gtk::Widget>) {
             }
             if let Err(e) = std::fs::write(&path, TEMPLATE) {
                 if let Some(c) = c.upgrade() {
-                    c.toast(&format!("Could not create {}: {e}", path.display()));
+                    c.toast(&fill(tr("Could not create {path}: {error}"), &[("path", &path.display()), ("error", &e)]));
                 }
                 return;
             }
@@ -92,19 +92,22 @@ pub fn present(ctx: &Rc<Ctx>, parent: &impl IsA<gtk::Widget>) {
         let c = c.clone();
         launcher.launch(root.as_ref(), None::<&gio::Cancellable>, move |res| {
             if let (Err(e), Some(c)) = (res, c.upgrade()) {
-                c.toast(&format!("Could not open the file: {e}"));
+                c.toast(&fill(tr("Could not open the file: {error}"), &[("error", &e)]));
             }
         });
     });
     file_row.add_suffix(&open);
-    let reload =
-        gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text("Reload after editing").valign(gtk::Align::Center).build();
+    let reload = gtk::Button::builder()
+        .icon_name("view-refresh-symbolic")
+        .tooltip_text(tr("Reload after editing"))
+        .valign(gtk::Align::Center)
+        .build();
     reload.add_css_class("flat");
     let c = Rc::downgrade(ctx);
     reload.connect_clicked(move |_| {
         if let Some(c) = c.upgrade() {
             c.send(ToWorker::Rebuild);
-            c.toast("Overrides reloaded");
+            c.toast(tr("Overrides reloaded"));
         }
     });
     file_row.add_suffix(&reload);
@@ -112,17 +115,22 @@ pub fn present(ctx: &Rc<Ctx>, parent: &impl IsA<gtk::Widget>) {
     page.add(&catalog);
 
     let missing = unpriced(ctx);
-    let group = adw::PreferencesGroup::builder().title("Unpriced models").build();
+    let group = adw::PreferencesGroup::builder().title(tr("Unpriced Models")).build();
     if missing.is_empty() {
-        group.set_description(Some("Every model in your logs has a price."));
+        group.set_description(Some(tr("Every model in your logs has a price.")));
     } else {
-        group.set_description(Some(
-            "These models are counted at $0. Type a catalog model to price each one like it, for example gemini-3-pro-preview, then press Enter.",
-        ));
+        group.set_description(Some(tr("Counted as $0 until mapped to a catalog model (e.g. gemini-3-pro-preview).")));
     }
     for (model, agent, requests, tokens) in missing {
         let row = adw::EntryRow::builder()
-            .title(format!("{model}  ·  {}  ·  {} requests, {} tokens", agent.label(), format::count(requests), format::tokens(tokens)))
+            .title(format!(
+                "{model}  ·  {}  ·  {}",
+                agent.label(),
+                fill(
+                    trn("{n} request, {tokens} tokens", "{n} requests, {tokens} tokens", requests),
+                    &[("n", &format::count(requests)), ("tokens", &format::tokens(tokens))]
+                )
+            ))
             .show_apply_button(true)
             .build();
         let c = Rc::downgrade(ctx);
@@ -134,8 +142,12 @@ pub fn present(ctx: &Rc<Ctx>, parent: &impl IsA<gtk::Widget>) {
             }
             if c.catalog.resolve(&target).price.is_none() {
                 let hints: Vec<String> = c.catalog.search(&target, 3).into_iter().map(|p| p.id).collect();
-                let hint = if hints.is_empty() { String::new() } else { format!(" Try {}.", hints.join(", ")) };
-                c.toast(&format!("No price found for “{target}”.{hint}"));
+                let mut msg = fill(tr("No price found for “{model}”."), &[("model", &target)]);
+                if !hints.is_empty() {
+                    msg.push(' ');
+                    msg.push_str(&fill(tr("Try {list}."), &[("list", &hints.join(", "))]));
+                }
+                c.toast(&msg);
                 row.add_css_class("error");
                 return;
             }
@@ -146,9 +158,9 @@ pub fn present(ctx: &Rc<Ctx>, parent: &impl IsA<gtk::Widget>) {
                     row.set_show_apply_button(false);
                     row.add_suffix(&gtk::Image::from_icon_name("object-select-symbolic"));
                     c.send(ToWorker::Rebuild);
-                    c.toast(&format!("{model} is now priced as {target}"));
+                    c.toast(&fill(tr("{model} is now priced as {target}"), &[("model", &model), ("target", &target)]));
                 }
-                Err(e) => c.toast(&format!("Could not save: {e}")),
+                Err(e) => c.toast(&fill(tr("Could not save: {error}"), &[("error", &e)])),
             }
         });
         group.add(&row);

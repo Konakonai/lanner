@@ -11,6 +11,7 @@ use super::charts::strip::{self, Scale};
 use super::widgets::{self, Table};
 use crate::analytics;
 use crate::format;
+use crate::i18n::{fill, tr, trn};
 use crate::model::Agent;
 
 pub struct ModelsPage {
@@ -25,12 +26,14 @@ fn tps_label(v: f64) -> String {
     format!("{v:.0}")
 }
 
+/// Seconds on the first-token axis; the unit is in the column title, as
+/// for output speed.
 fn secs_label(ms: f64) -> String {
-    if ms < 1000.0 { format!("{:.1}s", ms / 1000.0) } else { format!("{:.0}s", ms / 1000.0) }
+    if ms < 1000.0 { format!("{:.1}", ms / 1000.0) } else { format!("{:.0}", ms / 1000.0) }
 }
 
 fn tps_full(v: f64) -> String {
-    format!("{} tok/s", format::tps(v))
+    format::speed(v)
 }
 
 fn ms_full(v: f64) -> String {
@@ -42,12 +45,20 @@ impl ModelsPage {
         let content = widgets::vbox(18);
         let header = widgets::hbox(12);
         let titles = widgets::vbox(0);
-        titles.append(&widgets::label("Models", &["day-title"]));
+        let title_row = widgets::hbox(8);
+        title_row.append(&widgets::label(tr("Models"), &["day-title"]));
+        title_row.append(&widgets::info_icon(tr(
+            "Output speed is decode tok/s after the first token. Bars show P10–P90 (thin), P25–P75 (thick), and median (tick).",
+        )));
+        titles.append(&title_row);
         let summary = widgets::label("", &["day-subtitle"]);
         titles.append(&summary);
         header.append(&titles);
         header.append(&widgets::spacer());
-        let range = widgets::toggles(&[("1d", "Today"), ("7d", "7 days"), ("30d", "30 days"), ("90d", "90 days"), ("all", "All")], "30d");
+        let range = widgets::toggles(
+            &[("1d", tr("Today")), ("7d", tr("7 days")), ("30d", tr("30 days")), ("90d", tr("90 days")), ("all", tr("All"))],
+            "30d",
+        );
         header.append(&range);
         content.append(&header);
 
@@ -55,15 +66,6 @@ impl ModelsPage {
         let holder = widgets::vbox(0);
         card.append(&holder);
         content.append(&card);
-
-        let note = widgets::label(
-            "Speed is output tokens per second after the first token; first token is the wait before output starts. \
-             The thin bar spans the 10th to 90th percentile, the thick bar the middle half, the tick is the median.",
-            &["stat-detail"],
-        );
-        note.set_wrap(true);
-        note.set_margin_start(4);
-        content.append(&note);
 
         let page = Rc::new(ModelsPage { root: widgets::page(&content), ctx: Rc::downgrade(ctx), range: range.clone(), summary, holder });
         let w = Rc::downgrade(&page);
@@ -90,7 +92,13 @@ impl ModelsPage {
         let calls = ds.between(start, end);
         let groups = analytics::group_by(calls, |c| format!("{}\u{1f}{}", c.agent.slug(), c.model));
         let t = analytics::totals(calls);
-        self.summary.set_label(&format!("{} models · {} requests · {}", groups.len(), format::count(t.requests), format::usd(t.usd)));
+        let n = groups.len() as u64;
+        self.summary.set_label(&format!(
+            "{} · {} · {}",
+            fill(trn("{n} model", "{n} models", n), &[("n", &n)]),
+            fill(trn("{n} request", "{n} requests", t.requests), &[("n", &format::count(t.requests))]),
+            format::usd(t.usd)
+        ));
 
         // Shared axes. Speed ends a little past the fastest typical model so one
         // outlier's tail does not squash every other strip to the left edge.
@@ -130,22 +138,22 @@ impl ModelsPage {
             b.upcast::<gtk::Widget>()
         };
         let mut table = Table::with_headers(vec![
-            (head("Model", 0.0), 0.0),
-            (head("Requests", 1.0), 1.0),
-            (head("Tokens", 1.0), 1.0),
-            (head("Cost", 1.0), 1.0),
-            (head("Per request", 1.0), 1.0),
-            (head("Cache hit", 1.0), 1.0),
-            (axis_head("Output speed, tok/s", strip::axis(tps_scale, tps_ticks, tps_label)), 0.5),
-            (head("Median", 1.0), 1.0),
-            (axis_head("First token", strip::axis(ttft_scale, ttft_ticks, secs_label)), 0.5),
-            (head("Median", 1.0), 1.0),
+            (head(tr("Model"), 0.0), 0.0),
+            (head(tr("Requests"), 1.0), 1.0),
+            (head(tr("Tokens"), 1.0), 1.0),
+            (head(tr("API value"), 1.0), 1.0),
+            (head(tr("Per request"), 1.0), 1.0),
+            (head(tr("Cache hit"), 1.0), 1.0),
+            (axis_head(tr("Output speed, tok/s"), strip::axis(tps_scale, tps_ticks, tps_label)), 0.5),
+            (head(tr("Median"), 1.0), 1.0),
+            (axis_head(tr("First token, s"), strip::axis(ttft_scale, ttft_ticks, secs_label)), 0.5),
+            (head(tr("Median"), 1.0), 1.0),
         ]);
         let shared = widgets::shared_models(groups.iter().map(|g| g.key.as_str()));
         for g in &groups {
             let (slug, model) = g.key.split_once('\u{1f}').unwrap_or(("", g.key.as_str()));
             let agent = Agent::from_slug(slug).unwrap_or(g.agent);
-            let pill = (g.totals.unpriced > 0).then_some("unpriced");
+            let pill = (g.totals.unpriced > 0).then(|| tr("unpriced"));
             let per_req = if g.totals.requests > 0 { g.totals.usd / g.totals.requests as f64 } else { 0.0 };
             let num = |s: String| {
                 let l = widgets::label(&s, &["numeric"]);
@@ -159,11 +167,13 @@ impl ModelsPage {
             };
             let name = widgets::name_cell(agent, model, pill, shared.contains(model));
             name.set_tooltip_text(Some(&format!(
-                "{} · {}\n{} sessions · last used {}",
+                "{} · {}\n{}",
                 agent.label(),
                 model,
-                g.sessions,
-                format::ago(g.last_ts, chrono::Utc::now().timestamp_millis())
+                fill(
+                    trn("{n} session · last used {time}", "{n} sessions · last used {time}", g.sessions as u64),
+                    &[("n", &g.sessions), ("time", &format::ago(g.last_ts, chrono::Utc::now().timestamp_millis()))]
+                )
             )));
             table.row(vec![
                 name.upcast(),
@@ -180,7 +190,7 @@ impl ModelsPage {
         }
         widgets::clear(&self.holder);
         if groups.is_empty() {
-            self.holder.append(&widgets::label("No requests in this range", &["empty-note"]));
+            self.holder.append(&widgets::label(tr("No requests in this range"), &["empty-note"]));
         } else {
             self.holder.append(&table.grid);
         }

@@ -14,26 +14,26 @@ use super::today::one_line;
 use super::widgets::{self, Stat};
 use crate::analytics::{self, DayRow, Metric, Totals};
 use crate::format;
+use crate::i18n::{fill, tr, trn};
 use crate::model::{Agent, project_name};
+use crate::plans;
 
 pub struct HistoryPage {
     pub root: gtk::ScrolledWindow,
     ctx: Weak<Ctx>,
     range: adw::ToggleGroup,
     metric: adw::ToggleGroup,
-    total: Stat,
-    average: Stat,
+    value: Stat,
+    tokens: Stat,
+    requests: Stat,
     active: Stat,
-    saved: Stat,
     chart_title: gtk::Label,
     legend: gtk::Box,
     bars: Bars,
     heat_note: gtk::Label,
     heatmap: Heatmap,
     insights: gtk::Box,
-    projects_title: gtk::Label,
     projects: Ranked,
-    models_title: gtk::Label,
     models: Ranked,
 }
 
@@ -45,12 +45,23 @@ fn fmt_for(m: Metric) -> fn(f64) -> String {
     }
 }
 
-fn noun(m: Metric) -> &'static str {
-    match m {
-        Metric::Cost => "spend",
-        Metric::Tokens => "tokens",
-        Metric::Requests => "requests",
+fn chart_title(m: Metric, weekly: bool) -> &'static str {
+    match (m, weekly) {
+        (Metric::Cost, false) => tr("Daily API value"),
+        (Metric::Cost, true) => tr("Weekly API value"),
+        (Metric::Tokens, false) => tr("Daily tokens"),
+        (Metric::Tokens, true) => tr("Weekly tokens"),
+        (Metric::Requests, false) => tr("Daily requests"),
+        (Metric::Requests, true) => tr("Weekly requests"),
     }
+}
+
+/// "$3.40 · 1.2M tokens · 12 requests"
+fn usage(t: &Totals) -> String {
+    fill(
+        trn("{amount} · {tokens} tokens · {n} request", "{amount} · {tokens} tokens · {n} requests", t.requests),
+        &[("amount", &format::usd(t.usd)), ("tokens", &format::tokens(t.tokens.total())), ("n", &format::count(t.requests))],
+    )
 }
 
 impl HistoryPage {
@@ -58,27 +69,32 @@ impl HistoryPage {
         let content = widgets::vbox(18);
 
         let header = widgets::hbox(12);
-        header.append(&widgets::label("History", &["day-title"]));
+        header.append(&widgets::label(tr("History"), &["day-title"]));
         header.append(&widgets::spacer());
-        let metric = widgets::toggles(&[("cost", "Cost"), ("tokens", "Tokens"), ("requests", "Requests")], "cost");
-        let range = widgets::toggles(&[("7d", "7 days"), ("30d", "30 days"), ("90d", "90 days"), ("1y", "Year")], "30d");
-        header.append(&metric);
+        // The range applies to the whole page; the metric only to the chart,
+        // so its switch lives in the chart's own header.
+        let range = widgets::toggles(&[("7d", tr("7 days")), ("30d", tr("30 days")), ("90d", tr("90 days")), ("1y", tr("Year"))], "30d");
         header.append(&range);
         content.append(&header);
 
         let summary = widgets::card();
         summary.add_css_class("hero");
-        let total = widgets::stat("Total");
-        let average = widgets::stat("Per day");
-        let active = widgets::stat("Active days");
-        let saved = widgets::stat("Saved by caching");
-        summary.append(&widgets::stat_row(&[&total, &average, &active, &saved]));
+        let value = widgets::stat_with_info(tr("API value"), widgets::api_value_tip());
+        let tokens = widgets::stat(tr("Tokens"));
+        let requests = widgets::stat(tr("Requests"));
+        let active = widgets::stat(tr("Active days"));
+        summary.append(&widgets::stat_row(&[&value, &tokens, &requests, &active]));
         content.append(&summary);
 
         let chart = widgets::card();
-        let (h, legend) = widgets::panel_header("Daily spend");
+        let (h, end) = widgets::panel_header(tr("Daily API value"));
         let chart_title = h.first_child().and_downcast::<gtk::Label>().expect("title label");
+        let metric = widgets::toggles(&[("cost", tr("API value")), ("tokens", tr("Tokens")), ("requests", tr("Requests"))], "cost");
+        end.append(&metric);
         chart.append(&h);
+        let legend = widgets::hbox(14);
+        legend.add_css_class("chart-legend");
+        chart.append(&legend);
         let bars = Bars::new(250);
         chart.append(&bars.area);
         content.append(&chart);
@@ -88,7 +104,7 @@ impl HistoryPage {
         content.append(&insights);
 
         let heat = widgets::card();
-        let (h, end) = widgets::panel_header("Past year");
+        let (h, end) = widgets::panel_header(tr("Past year"));
         let heat_note = widgets::label("", &["dim", "numeric"]);
         end.append(&heat_note);
         heat.append(&h);
@@ -99,14 +115,12 @@ impl HistoryPage {
         let lists = widgets::hbox(18);
         lists.set_homogeneous(true);
         let pcard = widgets::card();
-        let (h, _) = widgets::panel_header("Projects");
-        let projects_title = h.first_child().and_downcast::<gtk::Label>().expect("title label");
+        let (h, _) = widgets::panel_header(tr("Projects by API value"));
         pcard.append(&h);
         let projects = Ranked::new();
         pcard.append(&projects.area);
         let mcard = widgets::card();
-        let (h, _) = widgets::panel_header("Models");
-        let models_title = h.first_child().and_downcast::<gtk::Label>().expect("title label");
+        let (h, _) = widgets::panel_header(tr("Models by API value"));
         mcard.append(&h);
         let models = Ranked::new();
         mcard.append(&models.area);
@@ -119,19 +133,17 @@ impl HistoryPage {
             ctx: Rc::downgrade(ctx),
             range: range.clone(),
             metric: metric.clone(),
-            total,
-            average,
+            value,
+            tokens,
+            requests,
             active,
-            saved,
             chart_title,
             legend,
             bars,
             heat_note,
             heatmap,
             insights,
-            projects_title,
             projects,
-            models_title,
             models,
         });
         for g in [&range, &metric] {
@@ -187,39 +199,48 @@ impl HistoryPage {
         let n_days = days.len().max(1) as f64;
         let active_days: Vec<&DayRow> = days.iter().filter(|d| d.totals.requests > 0).collect();
 
-        // Summary.
-        let value = metric.of_totals(&t);
-        let others = match metric {
-            Metric::Cost => format!("{} tokens · {} requests", format::tokens(t.tokens.total()), format::count(t.requests)),
-            Metric::Tokens => format!("{} · {} requests", format::usd(t.usd), format::count(t.requests)),
-            Metric::Requests => format!("{} · {} tokens", format::usd(t.usd), format::tokens(t.tokens.total())),
-        };
-        self.total.set(&fmt(value), "", &others);
-        let per_active = if active_days.is_empty() { 0.0 } else { value / active_days.len() as f64 };
-        let per_active_text = if active_days.len() < days.len() && !active_days.is_empty() {
-            format!("{} per active day", fmt(per_active))
-        } else {
-            String::new()
-        };
-        self.average.set(&fmt(value / n_days), "", &per_active_text);
+        // Summary: every headline at once, whatever the chart shows.
+        let mut value = vec![fill(tr("{amount} per day"), &[("amount", &format::usd(t.usd / n_days))])];
+        let billing = ctx.billings();
+        let plan = plans::summarize(&ds, calls, first, today, &billing);
+        let tip = plan.multiple().map(|m| {
+            value.push(fill(tr("{times} plan cost"), &[("times", &format::multiple(m))]));
+            fill(
+                tr("Plans: {list} ({amount}). Each counts from the day its agent first shows up in the logs. Change them in Preferences."),
+                &[("list", &plans::describe(&billing)), ("amount", &format::usd(plan.plans_usd))],
+            )
+        });
+        self.value.root.set_tooltip_text(tip.as_deref());
+        self.value.set(&format::usd(t.usd), "", &value.join(" · "));
+        let mut tokens = Vec::new();
+        if let Some(h) = t.cache_hit() {
+            tokens.push(fill(tr("{percent} cache hit"), &[("percent", &format::percent(h))]));
+        }
+        if t.tokens.output > 0 {
+            tokens.push(fill(tr("{tokens} output"), &[("tokens", &format::tokens(t.tokens.output))]));
+        }
+        self.tokens.set(&format::tokens(t.tokens.total()), "", &tokens.join(" · "));
+        let sessions = analytics::sessions(&ds, calls).len();
+        let n = sessions as u64;
+        let mut requests = vec![fill(trn("{n} session", "{n} sessions", n), &[("n", &n)])];
+        if !active_days.is_empty() {
+            requests.push(fill(tr("{n} per active day"), &[("n", &format::count(t.requests / active_days.len() as u64))]));
+        }
+        self.requests.set(&format::count(t.requests), "", &requests.join(" · "));
         let streak = analytics::streak(&ds, today);
         let best = best_streak(&ds).max(streak);
         let runs = if streak > 1 && streak == best {
-            format!("On a {streak}-day streak, your longest")
+            fill(tr("On a {n}-day streak, your longest"), &[("n", &streak)])
         } else if streak > 1 {
-            format!("On a {streak}-day streak · best {best}")
+            fill(tr("On a {n}-day streak · best {best}"), &[("n", &streak), ("best", &best)])
         } else {
-            format!("Longest streak {}", plural(best, "day"))
+            fill(trn("Longest streak {n} day", "Longest streak {n} days", best as u64), &[("n", &best)])
         };
-        self.active.set(&format!("{}", active_days.len()), &format!("of {}", days.len()), &runs);
-        self.saved.set(
-            &format::usd(t.saved),
-            "",
-            &t.cache_hit().map(|h| format!("{} of prompt tokens read from cache", format::percent(h))).unwrap_or_default(),
-        );
+        // TRANSLATORS: after the number of active days, like "23 of 30".
+        self.active.set(&format!("{}", active_days.len()), &fill(tr("of {n}"), &[("n", &days.len())]), &runs);
 
         // Bars.
-        self.chart_title.set_label(&format!("{} {}", if weekly { "Weekly" } else { "Daily" }, noun(metric)));
+        self.chart_title.set_label(chart_title(metric, weekly));
         let (bars, labels) = if weekly { weekly_bars(&days, metric) } else { daily_bars(&days, metric) };
         let shown = ctx.window().map(|w| w.today.day());
         let mark = if weekly { None } else { shown.and_then(|d| days.iter().position(|r| r.date == d)) };
@@ -237,11 +258,12 @@ impl HistoryPage {
 
         // Insights.
         widgets::clear(&self.insights);
-        for w in insights(&ctx, calls, &days, metric) {
+        for w in insights(&ctx, calls, &days) {
             self.insights.append(&w);
         }
 
-        // Heatmap: always the past year.
+        // Heatmap: always the past year, by API value.
+        let (metric, fmt) = (Metric::Cost, fmt_for(Metric::Cost));
         let hfirst = analytics::week_start(today) - Duration::weeks(52);
         let year = analytics::daily(&ds, hfirst, today);
         let mut vals: Vec<f64> = year.iter().map(|d| metric.of_totals(&d.totals)).filter(|v| *v > 0.0).collect();
@@ -250,7 +272,8 @@ impl HistoryPage {
         let levels = [q(0.25), q(0.5), q(0.75)];
         let year_total: f64 = year.iter().map(|d| metric.of_totals(&d.totals)).sum();
         let year_active = year.iter().filter(|d| d.totals.requests > 0).count();
-        self.heat_note.set_label(&format!("{} · {} active days", fmt(year_total), year_active));
+        let n = year_active as u64;
+        self.heat_note.set_label(&format!("{} · {}", fmt(year_total), fill(trn("{n} active day", "{n} active days", n), &[("n", &n)])));
         let days_out = year
             .iter()
             .map(|d| heatmap::Day { date: d.date, value: metric.of_totals(&d.totals), tip: day_tip(d.date, &d.totals) })
@@ -259,18 +282,12 @@ impl HistoryPage {
 
         // Projects and models.
         let groups = analytics::group_by(calls, |c| {
-            ds.session(c.agent, &c.session).and_then(|m| m.cwd.as_deref()).map(project_name).unwrap_or_else(|| "No project".into())
+            ds.session(c.agent, &c.session).and_then(|m| m.cwd.as_deref()).map(project_name).unwrap_or_else(|| tr("No project").into())
         });
-        self.projects_title.set_label(&format!("Projects by {}", noun(metric)));
         self.projects.set(ranked_items(groups, metric, fmt, 8));
         let groups = analytics::group_by(calls, |c| c.model.clone());
-        self.models_title.set_label(&format!("Models by {}", noun(metric)));
         self.models.set(ranked_items(groups, metric, fmt, 8));
     }
-}
-
-fn plural(n: u32, word: &str) -> String {
-    if n == 1 { format!("1 {word}") } else { format!("{n} {word}s") }
 }
 
 /// Longest run of consecutive active days in the whole history.
@@ -286,11 +303,11 @@ fn best_streak(ds: &crate::ingest::Dataset) -> u32 {
 }
 
 fn day_tip(d: NaiveDate, t: &Totals) -> String {
-    let head = format!("<b>{}</b>", d.format("%a, %b %-d %Y"));
+    let head = format!("<b>{}</b>", format::date(d, tr("%a, %b %-d %Y")));
     if t.requests == 0 {
-        return format!("{head}\nNo activity");
+        return format!("{head}\n{}", tr("No activity"));
     }
-    format!("{head}\n{} · {} tokens · {} requests", format::usd(t.usd), format::tokens(t.tokens.total()), format::count(t.requests))
+    format!("{head}\n{}", usage(t))
 }
 
 fn segments(t: &[(Agent, Totals)], metric: Metric) -> Vec<(Agent, f64)> {
@@ -302,11 +319,12 @@ fn daily_bars(days: &[DayRow], metric: Metric) -> (Vec<bars::Bar>, Vec<(usize, S
     let bars = days
         .iter()
         .map(|d| bars::Bar {
-            title: d.date.format("%a, %b %-d").to_string(),
+            // TRANSLATORS: a chrono date format, like "Fri, Nov 27".
+            title: format::date(d.date, tr("%a, %b %-d")),
             day: Some(d.date),
             segments: segments(&d.by_agent, metric),
             total: metric.of_totals(&d.totals),
-            note: if d.totals.requests > 0 { "<small>Click to open the day</small>".into() } else { String::new() },
+            note: if d.totals.requests > 0 { format!("<small>{}</small>", tr("Click to open the day")) } else { String::new() },
         })
         .collect();
     let labels = days
@@ -317,7 +335,8 @@ fn daily_bars(days: &[DayRow], metric: Metric) -> (Vec<bars::Bar>, Vec<(usize, S
             11..=40 => d.date.weekday() == chrono::Weekday::Mon || *i == 0,
             _ => d.date.day() == 1 || (d.date.weekday() == chrono::Weekday::Mon && d.date.iso_week().week() % 2 == 0),
         })
-        .map(|(i, d)| (i, if n <= 10 { d.date.format("%a %-d").to_string() } else { format::date_short(d.date) }))
+        // TRANSLATORS: a chrono date format for short chart labels, like "Fri 27".
+        .map(|(i, d)| (i, if n <= 10 { format::date(d.date, tr("%a %-d")) } else { format::date_short(d.date) }))
         .collect();
     (bars, labels)
 }
@@ -344,11 +363,14 @@ fn weekly_bars(days: &[DayRow], metric: Metric) -> (Vec<bars::Bar>, Vec<(usize, 
             day: None,
             segments: segments(&by_agent, metric),
             total: metric.of_totals(&total),
-            note: format!("<small>{} active days</small>", week.iter().filter(|d| d.totals.requests > 0).count()),
+            note: {
+                let n = week.iter().filter(|d| d.totals.requests > 0).count() as u64;
+                format!("<small>{}</small>", fill(trn("{n} active day", "{n} active days", n), &[("n", &n)]))
+            },
         });
         if prev_month != Some(start.month()) {
             if prev_month.is_some() {
-                labels.push((i, start.format("%b").to_string()));
+                labels.push((i, format::date(start, "%b")));
             }
             prev_month = Some(start.month());
         }
@@ -366,12 +388,12 @@ fn ranked_items(groups: Vec<analytics::Group>, metric: Metric, fmt: fn(f64) -> S
             let v = metric.of_totals(&g.totals);
             ranked::Item {
                 detail: format!(
-                    "{} · {} tokens · {} requests\n{} sessions · mostly {}",
-                    format::usd(g.totals.usd),
-                    format::tokens(g.totals.tokens.total()),
-                    format::count(g.totals.requests),
-                    g.sessions,
-                    g.agent.label()
+                    "{}\n{}",
+                    usage(&g.totals),
+                    fill(
+                        trn("{n} session · mostly {agent}", "{n} sessions · mostly {agent}", g.sessions as u64),
+                        &[("n", &g.sessions), ("agent", &g.agent.label())]
+                    )
                 ),
                 label: g.key,
                 value: v,
@@ -382,18 +404,20 @@ fn ranked_items(groups: Vec<analytics::Group>, metric: Metric, fmt: fn(f64) -> S
         .collect()
 }
 
-fn insights(ctx: &Rc<Ctx>, calls: &[crate::model::Call], days: &[DayRow], metric: Metric) -> Vec<gtk::Widget> {
-    let fmt = fmt_for(metric);
+fn insights(ctx: &Rc<Ctx>, calls: &[crate::model::Call], days: &[DayRow]) -> Vec<gtk::Widget> {
     let mut out = Vec::new();
 
-    let busiest = days.iter().max_by(|a, b| metric.of_totals(&a.totals).total_cmp(&metric.of_totals(&b.totals)));
+    let busiest = days.iter().max_by_key(|d| d.totals.requests);
     match busiest.filter(|d| d.totals.requests > 0) {
         Some(d) => {
             let (c, date) = (Rc::downgrade(ctx), d.date);
             out.push(widgets::insight(
-                "Busiest day",
-                &d.date.format("%a, %b %-d").to_string(),
-                &format!("{} · {} requests", fmt(metric.of_totals(&d.totals)), format::count(d.totals.requests)),
+                tr("Busiest day"),
+                &format::date(d.date, tr("%a, %b %-d")),
+                &fill(
+                    trn("{n} request · {amount}", "{n} requests · {amount}", d.totals.requests),
+                    &[("n", &format::count(d.totals.requests)), ("amount", &format::usd(d.totals.usd))],
+                ),
                 Some(Box::new(move || {
                     if let Some(c) = c.upgrade() {
                         c.show_day(date);
@@ -401,7 +425,7 @@ fn insights(ctx: &Rc<Ctx>, calls: &[crate::model::Call], days: &[DayRow], metric
                 })),
             ));
         }
-        None => out.push(widgets::insight("Busiest day", "—", "No activity yet", None)),
+        None => out.push(widgets::insight(tr("Busiest day"), "—", tr("No activity yet"), None)),
     }
 
     let mut hours = [0u64; 24];
@@ -411,21 +435,32 @@ fn insights(ctx: &Rc<Ctx>, calls: &[crate::model::Call], days: &[DayRow], metric
     let total: u64 = hours.iter().sum();
     if let Some((h, n)) = hours.iter().enumerate().max_by_key(|(_, n)| **n).filter(|(_, n)| **n > 0) {
         out.push(widgets::insight(
-            "Peak hour",
+            tr("Peak hour"),
             &format!("{h:02}:00 – {:02}:00", (h + 1) % 24),
-            &format!("{} of requests start in this hour", format::percent(*n as f64 / total as f64)),
+            &fill(tr("{percent} of requests start in this hour"), &[("percent", &format::percent(*n as f64 / total as f64))]),
             None,
         ));
     }
 
     let ds = ctx.ds();
     let sessions = analytics::sessions(&ds, calls);
-    if let Some(s) = sessions.iter().max_by(|a, b| a.totals.usd.total_cmp(&b.totals.usd)).filter(|s| s.totals.usd > 0.0) {
+    if let Some(s) = sessions
+        .iter()
+        .max_by(|a, b| a.totals.requests.cmp(&b.totals.requests).then_with(|| a.totals.tokens.total().cmp(&b.totals.tokens.total())))
+        .filter(|s| s.totals.requests > 0)
+    {
         let (c, agent, id) = (Rc::downgrade(ctx), s.agent, s.id.clone());
         out.push(widgets::insight(
-            "Priciest session",
+            tr("Busiest session"),
             &one_line(&s.title),
-            &format!("{} · {} · {}", format::usd(s.totals.usd), s.agent.label(), format::date_short(analytics::date_of(s.start))),
+            &format!(
+                "{} · {}",
+                fill(
+                    trn("{n} request · {amount}", "{n} requests · {amount}", s.totals.requests),
+                    &[("n", &format::count(s.totals.requests)), ("amount", &format::usd(s.totals.usd))],
+                ),
+                s.agent.label(),
+            ),
             Some(Box::new(move || {
                 if let Some(c) = c.upgrade() {
                     c.open_session(agent, &id);
@@ -439,9 +474,12 @@ fn insights(ctx: &Rc<Ctx>, calls: &[crate::model::Call], days: &[DayRow], metric
         groups.iter().filter_map(|g| g.speed.tps.filter(|q| q.n >= 20).map(|q| (g, q))).max_by(|a, b| a.1.p50.total_cmp(&b.1.p50))
     {
         out.push(widgets::insight(
-            "Fastest model",
+            tr("Fastest model"),
             &g.key,
-            &format!("{} tok/s median over {} requests", format::tps(q.p50), format::count(q.n as u64)),
+            &fill(
+                trn("{speed} tok/s median over {n} request", "{speed} tok/s median over {n} requests", q.n as u64),
+                &[("speed", &format::tps(q.p50)), ("n", &format::count(q.n as u64))],
+            ),
             None,
         ));
     }

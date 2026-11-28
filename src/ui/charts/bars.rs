@@ -7,6 +7,7 @@ use chrono::NaiveDate;
 use gtk::prelude::*;
 
 use super::Slot;
+use crate::i18n::tr;
 use crate::model::Agent;
 use crate::ui::theme::{self, Align, Ink};
 
@@ -162,10 +163,11 @@ impl Bars {
                     s.push_str(&format!("\n{}  <b>{}</b>", agent.label(), (d.fmt)(*v)));
                 }
                 if b.segments.len() > 1 {
-                    s.push_str(&format!("\nTotal  <b>{}</b>", (d.fmt)(b.total)));
+                    s.push_str(&format!("\n{}  <b>{}</b>", tr("Total"), (d.fmt)(b.total)));
                 }
                 if b.total == 0.0 {
-                    s.push_str("\nNo activity");
+                    s.push('\n');
+                    s.push_str(tr("No activity"));
                 }
                 if !b.note.is_empty() {
                     s.push('\n');

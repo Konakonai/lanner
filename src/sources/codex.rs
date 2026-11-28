@@ -17,7 +17,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use super::{LineReader, clamp_ms, file_stem, parse_ts, raw_str};
-use crate::model::{Agent, Call, FileParse, QuotaWindow, SessionMeta, Tokens, decode_window};
+use crate::model::{Agent, Call, FileParse, QuotaWindow, SessionMeta, Tokens, decode_window, window_label};
 
 #[derive(Deserialize, Default, Clone, Copy, PartialEq)]
 #[serde(default)]
@@ -285,15 +285,18 @@ fn quota(w: &Value, observed: i64, limit: &str, plan: Option<String>) -> Option<
         Some(t) => t,
         None => observed / 1000 + w.get("resets_in_seconds").and_then(Value::as_i64)?,
     };
-    let mut label = match minutes {
-        300 => "5-hour".to_string(),
-        10080 => "Weekly".to_string(),
-        m if m % 1440 == 0 && m > 0 => format!("{}-day", m / 1440),
-        m if m % 60 == 0 && m > 0 => format!("{}-hour", m / 60),
-        m => format!("{m}-minute"),
-    };
+    let mut label = window_label(minutes);
     if limit != "codex" {
         label = format!("{label} · {limit}");
     }
-    Some(QuotaWindow { agent: Agent::Codex, label, window_minutes: minutes, used_percent: used, resets_at, observed_at: observed, plan })
+    Some(QuotaWindow {
+        agent: Agent::Codex,
+        label,
+        window_minutes: minutes,
+        used_percent: used,
+        resets_at,
+        observed_at: observed,
+        plan,
+        online: false,
+    })
 }

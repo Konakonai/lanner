@@ -7,6 +7,8 @@ use crate::analytics::{self, Group};
 use crate::format;
 use crate::ingest::Dataset;
 use crate::model::{Agent, project_name};
+use crate::settings::Settings;
+use crate::{Paths, limits, plans};
 
 #[derive(Clone, Copy, Debug, clap::ValueEnum)]
 pub enum Range {
@@ -48,10 +50,13 @@ pub enum By {
     Session,
 }
 
-pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
+pub fn report(ds: &Dataset, paths: &Paths, settings: &Settings, range: Range, by: By, json_out: bool) {
     let (a, b, label) = range.bounds();
     let calls = ds.between(a, b);
     let total = analytics::totals(calls);
+    let billing = plans::billings(settings, &plans::detect(&paths.sources, ds));
+    let first = analytics::date_of(a.max(ds.calls.first().map_or(a, |c| c.ts)));
+    let plan = plans::summarize(ds, calls, first, analytics::date_of(b - 1), &billing);
     let groups: Vec<Group> = match by {
         By::Agent => analytics::group_by(calls, |c| c.agent.label().to_string()),
         By::Model => analytics::group_by(calls, |c| c.model.clone()),
@@ -77,6 +82,7 @@ pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
         let out = json!({
             "range": label, "usd": round(total.usd), "saved_usd": round(total.saved), "requests": total.requests,
             "tokens": total.tokens, "unpriced_requests": total.unpriced, "groups": rows,
+            "plans": plan.multiple().map(|m| json!({"usd": round(plan.plans_usd), "api_value_usd": round(plan.covered_usd), "multiple": round(m)})),
         });
         println!("{}", serde_json::to_string_pretty(&out).unwrap());
         return;
@@ -84,9 +90,17 @@ pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
 
     let t = &total.tokens;
     println!("\x1b[1mLanner\x1b[0m · {label} · {} requests · {} tokens\n", format::count(total.requests), format::tokens(t.total()));
-    println!("  Cost   \x1b[1m{}\x1b[0m   (cache saved {})", format::usd_exact(total.usd), format::usd(total.saved));
+    println!("  API value \x1b[1m{}\x1b[0m   (at API prices; cache saved {})", format::usd_exact(total.usd), format::usd(total.saved));
+    if let Some(m) = plan.multiple() {
+        println!(
+            "  Plans     {} for this range; their agents' work is worth {} that\n            {}",
+            format::usd(plan.plans_usd),
+            format::multiple(m),
+            plans::describe(&billing)
+        );
+    }
     println!(
-        "  Tokens input {} · output {} · cache read {} · cache write {}{}",
+        "  Tokens    input {} · output {} · cache read {} · cache write {}{}",
         format::tokens(t.input),
         format::tokens(t.output),
         format::tokens(t.cache_read),
@@ -95,7 +109,7 @@ pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
     );
     let sp = analytics::speed(calls);
     if let (Some(tps), Some(ttft)) = (sp.tps, sp.ttft) {
-        println!("  Speed  {} tok/s median · first token {} median\n", format::tps(tps.p50), format::ms(ttft.p50));
+        println!("  Speed     {} tok/s median · first token {} median\n", format::tps(tps.p50), format::ms(ttft.p50));
     } else {
         println!();
     }
@@ -103,7 +117,7 @@ pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
     println!(
         "  \x1b[2m{:<width$}  {:>11}  {:>9}  {:>9}  {:>7}  {:>8}  {:>8}\x1b[0m",
         by_label(by),
-        "cost",
+        "API value",
         "requests",
         "tokens",
         "hit",
@@ -130,17 +144,26 @@ pub fn report(ds: &Dataset, range: Range, by: By, json_out: bool) {
     }
     let now = chrono::Utc::now().timestamp();
     let live: Vec<_> = ds.quotas.iter().filter(|q| q.resets_at > now).collect();
-    if !live.is_empty() {
+    let problems: Vec<String> = ds
+        .online
+        .iter()
+        .flat_map(|s| &s.checks)
+        .filter_map(|c| limits::problem(c.agent, &c.outcome).map(|p| format!("{} limits: {p}", c.agent.label())))
+        .collect();
+    if !live.is_empty() || !problems.is_empty() {
         println!();
     }
     for q in live {
-        println!(
-            "  {} {} window {:.0}% used, resets in {}",
-            q.agent.label(),
-            q.label,
-            q.used_percent,
-            format::span((q.resets_at - now) * 1000)
-        );
+        let source = if q.online { "checked" } else { "logged" };
+        let state = if q.used_percent > 0.0 {
+            format!("{:.0}% used, resets in {}", q.used_percent, format::span((q.resets_at - now) * 1000))
+        } else {
+            "not used yet".to_string()
+        };
+        println!("  {} {} window {state} ({source} {})", q.agent.label(), q.label, format::ago(q.observed_at, now * 1000));
+    }
+    for p in problems {
+        println!("  \x1b[33m{p}\x1b[0m");
     }
 }
 
@@ -172,7 +195,10 @@ pub fn status(ds: &Dataset) {
         .quotas
         .iter()
         .filter(|q| q.resets_at * 1000 > now)
-        .map(|q| json!({"agent": q.agent, "window": q.label, "used_percent": q.used_percent, "resets_at": q.resets_at}))
+        .map(|q| {
+            json!({"agent": q.agent, "window": q.label, "used_percent": q.used_percent, "resets_at": q.resets_at,
+                   "observed_at": q.observed_at / 1000, "online": q.online, "plan": q.plan})
+        })
         .collect();
     let out = json!({
         "today": {"usd": round(t.usd), "requests": t.requests, "tokens": t.tokens.total(), "cache_hit": t.cache_hit()},

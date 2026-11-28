@@ -1,10 +1,11 @@
 # Lanner
 
-See what your AI coding agents cost and how fast they answer.
+See what your AI coding agents' work is worth, how fast they answer, and how much of your plan
+limits is left.
 
 Lanner is a GTK 4 and libadwaita app for Linux. It reads the logs that coding agents keep on your
-computer and shows where the tokens and the money go: by day, by model, by project and by request.
-It updates live while the agents work.
+computer and shows where the tokens go and what they would cost at API prices: by day, by model,
+by project and by request. It updates live while the agents work.
 
 ![Today's cost, requests and sessions](data/screenshots/today.png)
 
@@ -23,19 +24,31 @@ It updates live while the agents work.
 
 ## Features
 
-- **Today**: cost, requests, tokens and cache hit rate, a timeline of every session, and the
+- **Today**: API value, requests, tokens and cache hit rate, a timeline of every session, and the
   models you used.
 - **History**: daily or weekly totals by agent, a year heatmap, streaks, and the projects and
-  models that cost the most.
+  models with the highest API value.
 - **Models**: time to first token and output tokens per second, as distributions you can compare.
 - **Sessions**: search every session, then open one to see each request, how much of its context
-  came from the cache, and the running cost. Subagent conversations fold into their parent.
-- **Rate limits**: Codex's 5-hour and weekly windows, with how much of each has been used and
-  when it resets.
+  came from the cache, and the running total. Subagent conversations fold into their parent.
+- **Rate limits**: how much of each limit window is used and when it resets. Codex writes its
+  limits to its logs, which only change while it runs on your computer, so Lanner shows how old
+  they are. Turn on **Check limits online** in Preferences to get Claude and Codex limits straight
+  from Anthropic and OpenAI, including use from other devices.
+- **Plans**: Lanner reads which Claude and Codex plan you are on and suggests list prices for the
+  plans of every agent. Set what you pay in Preferences, and History shows how many times its price
+  the work on your plans was worth.
 - **Prices**: from [models.dev](https://models.dev) with [OpenRouter](https://openrouter.ai) filling
   gaps, including the 5-minute and one-hour cache write rates. Models without a price can be
   mapped to one that has a price, or given a price of their own.
 - **Terminal**: `lanner report` and `lanner status` print the same numbers, as text or JSON.
+- **Languages**: English and Simplified Chinese. See [Translating](#translating) to add yours.
+
+## API value
+
+Lanner prices every request at the provider's API rates, cache reads and writes included. That
+is the bill if you use an agent with an API key. On a subscription you pay a flat price instead,
+so read it as what your work would have cost through the API, not what you paid.
 
 ## Supported agents
 
@@ -55,8 +68,22 @@ copies, are counted once.
 
 ## Privacy
 
-Lanner only reads. Your logs never leave your computer. The only network requests download the
-public price lists from models.dev and OpenRouter, once a day or when you ask.
+Lanner only reads. Your logs never leave your computer. By default the only network requests
+download the public price lists from models.dev and OpenRouter, once a day or when you ask.
+
+**Check limits online** is off until you turn it on in Preferences. Then Lanner reads the sign-in
+that the `claude` and `codex` commands saved on your computer and sends it to Anthropic and
+OpenAI, the companies that issued it, to ask how much of your plan limits is used: every five
+minutes while the app is open, and when `lanner report` or `lanner status` runs more than five
+minutes after the last check. Lanner never stores, renews or sends the sign-in anywhere else. If it
+has expired, Lanner says since when and leaves it for the agent to renew the next time it runs.
+Claude Code inside Claude Desktop keeps its sign-in in the app, out of Lanner's reach, so Claude
+limits need the `claude` command signed in. The last answer, without the sign-in, is kept in
+`~/.cache/lanner/limits.json`.
+
+To tell which plan you are on, Lanner reads the plan fields of Claude Code's `~/.claude.json` and
+the plan type Codex reports with its limits. Your choices in Preferences are saved in
+`~/.config/lanner/settings.toml`.
 
 Parsed logs are cached in `~/.cache/lanner`, so later starts only read what changed.
 
@@ -111,7 +138,7 @@ install -Dm644 data/io.github.konakonai.Lanner.svg -t ~/.local/share/icons/hicol
 ## Terminal use
 
 ```sh
-lanner report                        # today, by agent
+lanner report                        # today, by agent, with plan and limit summaries
 lanner report -r 30d -b project      # ranges: today, yesterday, 7d, 30d, 90d, all
 lanner report -r 7d -b model --json  # groups: agent, model, project, session
 lanner status                        # one line of JSON for status bars
@@ -136,6 +163,14 @@ cache_read = 0.0
 cache_write = 0.0
 ```
 
+## Translating
+
+Translations are gettext PO files in [`po/`](po), compiled into the binary when it is built. To
+add a language, copy `po/lanner.pot` to `po/<language>.po` (for example `de.po` or `pt_BR.po`),
+translate it with any PO editor, and open a pull request. After changing strings in the code,
+`po/update.sh` refreshes the template and merges it into every translation; it needs GNU gettext
+1.0 or newer. The command line stays in English, since scripts read its output.
+
 ## Development
 
 ```sh
@@ -148,9 +183,11 @@ Tests run the parsers on made-up logs in `tests/fixtures`. To try the app withou
 take screenshots, `tools/demo-home.py` writes a home directory of made-up sessions:
 
 ```sh
-python3 tools/demo-home.py /tmp/lanner-demo
+python3 tools/demo-home.py /tmp/lanner-demo --online-limits
 HOME=/tmp/lanner-demo XDG_CACHE_HOME=/tmp/lanner-demo/.cache XDG_CONFIG_HOME=/tmp/lanner-demo/.config cargo run
 ```
+
+`LANG=zh_CN.UTF-8` shows the app in Chinese.
 
 ## License
 

@@ -11,6 +11,7 @@ use gtk::prelude::*;
 use super::Slot;
 use crate::analytics;
 use crate::format;
+use crate::i18n::{fill, tr};
 use crate::model::Agent;
 use crate::ui::theme::{self, Align, Ink};
 
@@ -145,9 +146,10 @@ impl Timeline {
                 ink.fg.set(cr, 0.14);
                 theme::hline(cr, x0, x1, base);
                 ink.fg.set(cr, 0.72);
-                theme::bold(a, 8.5).draw(cr, "Requests", 8.0, base - 26.0, Align::Start, None);
+                theme::bold(a, 8.5).draw(cr, tr("Requests"), 8.0, base - 26.0, Align::Start, None);
                 ink.fg.set(cr, 0.45);
-                small.draw(cr, &format!("peak {} / {} min", max as u64, d.bucket_ms / 60_000), 8.0, base - 11.0, Align::Start, None);
+                let peak = fill(tr("peak {n} / {minutes} min"), &[("n", &(max as u64)), ("minutes", &(d.bucket_ms / 60_000))]);
+                small.draw(cr, &peak, 8.0, base - 11.0, Align::Start, None);
                 if max > 0.0 {
                     for (i, b) in d.buckets.iter().enumerate() {
                         let total: f64 = b.iter().sum();

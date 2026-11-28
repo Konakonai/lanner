@@ -5,6 +5,7 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 
+use crate::i18n::tr;
 use crate::model::Agent;
 use crate::ui::theme::{self, Align, Ink};
 
@@ -42,7 +43,7 @@ impl Ranked {
                 let (w, h) = (w as f64, h as f64);
                 if items.is_empty() {
                     ink.fg.set(cr, 0.45);
-                    theme::text(a, 9.5).draw(cr, "Nothing in this range", w / 2.0, h / 2.0, Align::Center, None);
+                    theme::text(a, 9.5).draw(cr, tr("Nothing in this range"), w / 2.0, h / 2.0, Align::Center, None);
                     return;
                 }
                 let max = items.iter().map(|i| i.value).fold(0.0, f64::max);

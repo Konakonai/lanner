@@ -2,7 +2,7 @@
 name = "lanner"
 version = "0.1.0"
 edition = "2024"
-description = "Token usage, cost, speed and quota for local AI coding agents"
+description = "Token usage, API value, speed and limits for local AI coding agents"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/Konakonai/lanner"
 readme = "README.md"

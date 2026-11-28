@@ -5,27 +5,29 @@
   <project_license>GPL-3.0-or-later</project_license>
 
   <name>Lanner</name>
-  <summary>See what your AI coding agents cost</summary>
+  <summary>See what your AI coding agents' work is worth</summary>
   <developer id="io.github.konakonai">
     <name>Konakonai</name>
   </developer>
 
   <description>
     <p>
-      Lanner reads the logs that AI coding agents keep on your computer and shows where the tokens and the money go:
-      by day, by model, by project and by request.
+      Lanner reads the logs that AI coding agents keep on your computer and shows where the tokens go and what
+      they would cost at API prices: by day, by model, by project and by request.
     </p>
     <ul>
-      <li>Today at a glance: cost, requests, cache hits and a timeline of every session</li>
-      <li>History by day or week, with a heatmap, streaks and the projects and models that cost the most</li>
+      <li>Today at a glance: API value, requests, cache hits and a timeline of every session</li>
+      <li>History by day or week, with a heatmap, streaks and the projects and models with the highest API value</li>
+      <li>Your plans' price set against the API value of the work done on them</li>
       <li>Model speed: time to first token and output tokens per second</li>
       <li>Each session request by request, with how much of its context came from the cache</li>
-      <li>Codex rate-limit windows and when they reset</li>
+      <li>Rate-limit windows and when they reset, optionally checked online for Claude and Codex</li>
       <li>Prices from models.dev and OpenRouter, including one-hour cache writes, with your own overrides</li>
     </ul>
     <p>
       Lanner supports Claude Code, Codex, Antigravity, Grok Build and Pi, and updates live while they work.
-      Logs never leave your computer: the only network requests download public price lists.
+      Logs never leave your computer. By default the only network requests download public price lists; online
+      limit checks are off until you turn them on.
     </p>
     <p>Lanner is not affiliated with Anthropic, OpenAI, Google or xAI.</p>
   </description>

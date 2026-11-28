@@ -8,15 +8,18 @@ use std::rc::{Rc, Weak};
 use adw::prelude::*;
 use chrono::{Datelike, Duration, NaiveDate, Timelike};
 
-use super::Ctx;
 use super::charts::composition::Composition;
 use super::charts::timeline::{self, Timeline};
 use super::charts::{esc, meter};
 use super::widgets::{self, Stat, Table};
+use super::{Ctx, preferences};
 use crate::analytics::{self, SessionRow};
 use crate::format;
+use crate::i18n::{fill, tr, trn};
 use crate::ingest::Dataset;
+use crate::limits;
 use crate::model::{Agent, Call, QuotaWindow};
+use crate::plans;
 
 pub struct TodayPage {
     pub root: gtk::ScrolledWindow,
@@ -35,7 +38,11 @@ pub struct TodayPage {
     speed: Stat,
     composition: Composition,
     limits_card: gtk::Box,
+    limits_status: gtk::Label,
+    limits_check: gtk::Button,
+    limits_enable: gtk::Button,
     limits: gtk::Box,
+    limits_notes: gtk::Box,
     legend: gtk::Box,
     timeline: Timeline,
     models_card: gtk::Box,
@@ -58,7 +65,7 @@ impl TodayPage {
 
         let header = widgets::hbox(12);
         let titles = widgets::vbox(0);
-        let title = widgets::label("Today", &["day-title"]);
+        let title = widgets::label(tr("Today"), &["day-title"]);
         let subtitle = widgets::label("", &["day-subtitle"]);
         titles.append(&title);
         titles.append(&subtitle);
@@ -68,11 +75,11 @@ impl TodayPage {
         nav.add_css_class("linked");
         nav.set_valign(gtk::Align::Center);
         let prev = gtk::Button::from_icon_name("go-previous-symbolic");
-        prev.set_tooltip_text(Some("Previous day (Alt+←)"));
-        let today_btn = gtk::Button::with_label("Today");
-        today_btn.set_tooltip_text(Some("Back to today (Alt+Home)"));
+        prev.set_tooltip_text(Some(tr("Previous day (Alt+←)")));
+        let today_btn = gtk::Button::with_label(tr("Today"));
+        today_btn.set_tooltip_text(Some(tr("Back to today (Alt+Home)")));
         let next = gtk::Button::from_icon_name("go-next-symbolic");
-        next.set_tooltip_text(Some("Next day (Alt+→)"));
+        next.set_tooltip_text(Some(tr("Next day (Alt+→)")));
         nav.append(&prev);
         nav.append(&today_btn);
         nav.append(&next);
@@ -81,7 +88,7 @@ impl TodayPage {
         let pick = gtk::MenuButton::builder()
             .icon_name("x-office-calendar-symbolic")
             .popover(&pop)
-            .tooltip_text("Go to a day")
+            .tooltip_text(tr("Go to a day"))
             .valign(gtk::Align::Center)
             .build();
         header.append(&nav);
@@ -90,43 +97,56 @@ impl TodayPage {
 
         let hero = widgets::card();
         hero.add_css_class("hero");
-        let spend = widgets::stat("Spend");
-        let tokens = widgets::stat("Tokens");
-        let requests = widgets::stat("Requests");
-        let speed = widgets::stat("Output speed");
+        let spend = widgets::stat_with_info(tr("API value"), widgets::api_value_tip());
+        let tokens = widgets::stat(tr("Tokens"));
+        let requests = widgets::stat(tr("Requests"));
+        let speed = widgets::stat(tr("Output speed"));
         let composition = Composition::new();
         tokens.extra.append(&composition.area);
         hero.append(&widgets::stat_row(&[&spend, &tokens, &requests, &speed]));
         content.append(&hero);
 
         let limits_card = widgets::card();
-        let (h, _) = widgets::panel_header("Rate limits");
+        let (h, end) = widgets::panel_header(tr("Rate limits"));
+        let limits_status = widgets::label("", &["dim"]);
+        end.append(&limits_status);
+        let limits_check = gtk::Button::from_icon_name("view-refresh-symbolic");
+        limits_check.add_css_class("flat");
+        limits_check.set_tooltip_text(Some(tr("Check now")));
+        end.append(&limits_check);
+        let enable = gtk::Button::with_label(tr("Check Online…"));
+        enable.add_css_class("flat");
+        enable.set_valign(gtk::Align::Center);
+        enable.set_tooltip_text(Some(tr("Check live limits from Anthropic and OpenAI instead of local logs")));
+        end.append(&enable);
         limits_card.append(&h);
         let limits = widgets::vbox(12);
         limits_card.append(&limits);
+        let limits_notes = widgets::vbox(4);
+        limits_card.append(&limits_notes);
         limits_card.set_visible(false);
         content.append(&limits_card);
 
         let activity = widgets::card();
-        let (h, legend) = widgets::panel_header("Activity");
+        let (h, legend) = widgets::panel_header(tr("Activity"));
         activity.append(&h);
         let timeline = Timeline::new();
         activity.append(&timeline.area);
         content.append(&activity);
 
         let models_card = widgets::card();
-        let (h, end) = widgets::panel_header("Models");
+        let (h, end) = widgets::panel_header(tr("Models"));
         let models_count = widgets::label("", &["dim"]);
         end.append(&models_count);
         models_card.append(&h);
         let table = Table::new(&[
-            ("Model", 0.0),
-            ("Requests", 1.0),
-            ("Tokens", 1.0),
-            ("Cache hit", 1.0),
-            ("Speed", 1.0),
-            ("First token", 1.0),
-            ("Cost", 1.0),
+            (tr("Model"), 0.0),
+            (tr("Requests"), 1.0),
+            (tr("Tokens"), 1.0),
+            (tr("Cache hit"), 1.0),
+            (tr("Speed"), 1.0),
+            (tr("First token"), 1.0),
+            (tr("API value"), 1.0),
         ]);
         models_card.append(&table.grid);
         content.append(&models_card);
@@ -148,7 +168,11 @@ impl TodayPage {
             speed,
             composition,
             limits_card,
+            limits_status,
+            limits_check: limits_check.clone(),
+            limits_enable: enable.clone(),
             limits,
+            limits_notes,
             legend,
             timeline,
             models_card,
@@ -203,6 +227,19 @@ impl TodayPage {
                 if let Some(pop) = popw.upgrade() {
                     pop.popdown();
                 }
+            }
+        });
+        let c = Rc::downgrade(ctx);
+        limits_check.connect_clicked(move |b| {
+            if let Some(c) = c.upgrade() {
+                b.set_sensitive(false);
+                c.check_limits_now();
+            }
+        });
+        let c = Rc::downgrade(ctx);
+        enable.connect_clicked(move |_| {
+            if let Some(c) = c.upgrade() {
+                preferences::present(&c);
             }
         });
         let c = Rc::downgrade(ctx);
@@ -273,31 +310,22 @@ impl TodayPage {
         self.title.set_label(&format::day_title(day));
         let mut sub = format::date_long(day);
         if let Some(last) = calls.last().filter(|_| is_today) {
-            sub.push_str(&format!(" · last request {}", format::ago(last.ts, now)));
+            sub.push_str(" · ");
+            sub.push_str(&fill(tr("last request {time}"), &[("time", &format::ago(last.ts, now))]));
         }
         self.subtitle.set_label(&sub);
         self.next.set_sensitive(!is_today);
         self.today_btn.set_sensitive(!is_today);
 
-        let mut spend = Vec::new();
-        if t.saved >= 0.01 {
-            spend.push(format!("{} saved by caching", format::usd(t.saved)));
-        }
-        if let Some(avg) = active_day_average(&ds, day, 30) {
-            spend.push(format!("{} on a typical day", format::usd(avg)));
-        }
-        if t.unpriced > 0 {
-            spend.push(format!("{} requests unpriced", format::count(t.unpriced)));
-        }
-        self.spend.set(&format::usd(t.usd), "", &spend.join("\n"));
+        self.spend.set(&format::usd(t.usd), "", "");
 
         let tok = t.tokens;
         let mut tokens = Vec::new();
         if let Some(h) = t.cache_hit() {
-            tokens.push(format!("{} cache hit", format::percent(h)));
+            tokens.push(fill(tr("{percent} cache hit"), &[("percent", &format::percent(h))]));
         }
         if tok.output > 0 {
-            tokens.push(format!("{} output", format::tokens(tok.output)));
+            tokens.push(fill(tr("{tokens} output"), &[("tokens", &format::tokens(tok.output))]));
         }
         self.tokens.set(&format::tokens(tok.total()), "", &tokens.join(" · "));
         self.composition.set(tok);
@@ -305,22 +333,23 @@ impl TodayPage {
         let agent_text = match agents.len() {
             0 => String::new(),
             1..=3 => agents.iter().map(|a| a.label()).collect::<Vec<_>>().join(", "),
-            n => format!("{n} agents"),
+            n => fill(trn("{n} agent", "{n} agents", n as u64), &[("n", &n)]),
         };
-        let mut req = vec![format!("{} {}", sessions.len(), if sessions.len() == 1 { "session" } else { "sessions" })];
+        let n = sessions.len() as u64;
+        let mut req = vec![fill(trn("{n} session", "{n} sessions", n), &[("n", &n)])];
         if !agent_text.is_empty() {
             req.push(agent_text);
         }
         self.requests.set(&format::count(t.requests), "", &req.join(" · "));
 
         let sp = analytics::speed(calls);
-        let ttft = sp.ttft.map(|q| format!("first token in {} (median)", format::ms(q.p50))).unwrap_or_default();
+        let ttft = sp.ttft.map(|q| fill(tr("first token in {time} (median)"), &[("time", &format::ms(q.p50))])).unwrap_or_default();
         match sp.tps {
-            Some(q) => self.speed.set(&format::tps(q.p50), "tok/s", &ttft),
-            None => self.speed.set("—", "", if ttft.is_empty() { "No timing data" } else { &ttft }),
+            Some(q) => self.speed.set(&format::tps(q.p50), format::tps_unit(), &ttft),
+            None => self.speed.set("—", "", if ttft.is_empty() { tr("No timing data") } else { &ttft }),
         }
 
-        self.refresh_limits(&ds, is_today, now);
+        self.refresh_limits(&ctx, &ds, is_today, now);
 
         widgets::clear(&self.legend);
         let mut per_agent: Vec<(Agent, f64)> =
@@ -339,87 +368,156 @@ impl TodayPage {
         for g in &groups {
             let (slug, model) = g.key.split_once('\u{1f}').unwrap_or(("", g.key.as_str()));
             let agent = Agent::from_slug(slug).unwrap_or(g.agent);
-            let pill = (g.totals.unpriced > 0).then_some("unpriced");
+            let pill = (g.totals.unpriced > 0).then(|| tr("unpriced"));
             let cells = [
                 format::count(g.totals.requests),
                 format::tokens(g.totals.tokens.total()),
                 g.totals.cache_hit().map(format::percent).unwrap_or_else(|| "—".into()),
-                g.speed.tps.map(|q| format!("{} tok/s", format::tps(q.p50))).unwrap_or_else(|| "—".into()),
+                g.speed.tps.map(|q| format::speed(q.p50)).unwrap_or_else(|| "—".into()),
                 g.speed.ttft.map(|q| format::ms(q.p50)).unwrap_or_else(|| "—".into()),
                 format::usd_exact(g.totals.usd),
             ];
             table.push(&widgets::name_cell(agent, model, pill, shared.contains(model)), &cells, &[]);
         }
         self.models_card.set_visible(!groups.is_empty());
-        self.models_count.set_label(&match groups.len() {
-            1 => "1 model".to_string(),
-            n => format!("{n} models"),
-        });
+        let n = groups.len() as u64;
+        self.models_count.set_label(&fill(trn("{n} model", "{n} models", n), &[("n", &n)]));
     }
 
-    fn refresh_limits(&self, ds: &Dataset, is_today: bool, now: i64) {
+    fn refresh_limits(&self, ctx: &Ctx, ds: &Dataset, is_today: bool, now: i64) {
         widgets::clear(&self.limits);
+        widgets::clear(&self.limits_notes);
+        let online = ctx.settings.borrow().online_limits;
         let mut quotas: Vec<&QuotaWindow> = ds.quotas.iter().filter(|q| q.resets_at * 1000 > now).collect();
-        quotas.sort_by_key(|q| (q.agent, q.window_minutes));
-        self.limits_card.set_visible(is_today && !quotas.is_empty());
-        for q in quotas {
-            self.limits.append(&quota_row(q, now));
+        quotas.sort_by(|a, b| (a.agent, a.window_minutes, &a.label).cmp(&(b.agent, b.window_minutes, &b.label)));
+        // Line the meters up whatever the names' widths.
+        let names = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
+        for q in &quotas {
+            self.limits.append(&quota_row(q, now, &names));
         }
+
+        let mut notes = 0;
+        if let Some(snap) = ds.online.as_ref().filter(|_| online) {
+            for c in &snap.checks {
+                let Some(problem) = limits::problem(c.agent, &c.outcome) else { continue };
+                let text = fill(tr("{agent}: {problem}"), &[("agent", &c.agent.label()), ("problem", &problem)]);
+                let note = widgets::label(&text, &["stat-detail"]);
+                note.set_wrap(true);
+                self.limits_notes.append(&note);
+                notes += 1;
+            }
+            self.limits_status.set_label(&fill(tr("Checked {time}"), &[("time", &format::ago(snap.at, now))]));
+            self.limits_status.set_tooltip_text(Some(&fill(tr("Checked online at {time}"), &[("time", &format::clock(snap.at))])));
+        } else {
+            self.limits_status.set_label(if online { tr("Checking…") } else { "" });
+        }
+        self.limits_status.set_visible(online);
+        self.limits_check.set_visible(online);
+        // A check is running until a newer snapshot arrives.
+        let pending = ds.online.as_ref().is_none_or(|s| s.at < ctx.limits_asked.get());
+        self.limits_check.set_sensitive(!pending);
+        if online && pending {
+            self.limits_status.set_label(tr("Checking…"));
+        }
+        self.limits_notes.set_visible(notes > 0);
+        self.limits_enable.set_visible(!online && quotas.iter().any(|q| q.agent == Agent::Codex));
+        self.limits_card.set_visible(is_today && (!quotas.is_empty() || notes > 0));
     }
 }
 
-fn quota_row(q: &QuotaWindow, now: i64) -> gtk::Box {
+/// A limit window's name in the user's language: "Weekly · Sonnet".
+fn window_name(q: &QuotaWindow) -> String {
+    let base = match q.window_minutes {
+        300 => tr("5-hour").to_string(),
+        10080 => tr("Weekly").to_string(),
+        m if m > 0 && m % 1440 == 0 => fill(tr("{n}-day"), &[("n", &(m / 1440))]),
+        m if m > 0 && m % 60 == 0 => fill(tr("{n}-hour"), &[("n", &(m / 60))]),
+        m => fill(tr("{n}-minute"), &[("n", &m)]),
+    };
+    match q.label.split_once(" · ") {
+        Some((_, which)) => format!("{base} · {which}"),
+        None => base,
+    }
+}
+
+fn quota_row(q: &QuotaWindow, now: i64, names: &gtk::SizeGroup) -> gtk::Box {
     let row = widgets::hbox(16);
     let left = q.resets_at * 1000 - now;
     let elapsed = (q.window_minutes > 0).then(|| 1.0 - left as f64 / (q.window_minutes as f64 * 60_000.0));
     let used = q.used_percent / 100.0;
 
     let name = widgets::vbox(0);
-    name.append(&widgets::label(&format!("{} · {}", q.agent.label(), q.label), &["session-title"]));
+    name.append(&widgets::label(&format!("{} · {}", q.agent.label(), window_name(q)), &["session-title"]));
+    let mut sub = Vec::new();
     if let Some(plan) = &q.plan {
-        name.append(&widgets::label(&format!("{} plan", capitalize(plan)), &["stat-detail"]));
+        sub.push(fill(tr("{name} plan"), &[("name", &plans::display_name(q.agent, plan))]));
     }
-    name.set_size_request(170, -1);
+    let seen = format::ago(q.observed_at, now);
+    sub.push(if q.online {
+        // TRANSLATORS: when a limit was last checked online, like "checked 2 min ago".
+        fill(tr("checked {time}"), &[("time", &seen)])
+    } else {
+        // TRANSLATORS: when a limit was last written to an agent's logs, like "logged 3 h ago".
+        fill(tr("logged {time}"), &[("time", &seen)])
+    });
+    let sub = widgets::label(&sub.join(" · "), &["stat-detail"]);
+    // Log figures more than an hour old may be far off.
+    if !q.online && now - q.observed_at > 3_600_000 {
+        sub.add_css_class("warning");
+    }
+    name.append(&sub);
+    names.add_widget(&name);
     row.append(&name);
     row.append(&meter::meter(used, elapsed));
     let pct = widgets::label(&format!("{:.0}%", q.used_percent), &["insight-value"]);
     pct.set_width_chars(5);
     pct.set_xalign(1.0);
     row.append(&pct);
-    let reset = widgets::label(&format!("resets in {}", format::span(left)), &["dim", "numeric"]);
+    // Nothing used means nothing to reset; an unused window often reports a
+    // reset a whole window away, which every check pushes back again.
+    let reset =
+        if q.used_percent > 0.0 { fill(tr("resets in {time}"), &[("time", &format::span(left))]) } else { tr("not used yet").to_string() };
+    let reset = widgets::label(&reset, &["dim", "numeric"]);
     reset.set_width_chars(17);
     reset.set_xalign(1.0);
     row.append(&reset);
 
-    let mut tip = format!("{:.0}% of the {} window used", q.used_percent, q.label);
-    if let Some(e) = elapsed {
-        tip.push_str(&format!(", {:.0}% of the window has passed", e.clamp(0.0, 1.0) * 100.0));
-        if used > e + 0.1 {
-            tip.push_str(" — ahead of pace");
-        }
+    // Whole sentences, one per line, so that translations can word them freely.
+    let window = window_name(q);
+    let used_text = format!("{:.0}", q.used_percent);
+    let mut lines = vec![match elapsed {
+        Some(e) => fill(
+            tr("{used}% of the {window} window used, {passed}% of its time gone."),
+            &[("used", &used_text), ("window", &window), ("passed", &format!("{:.0}", e.clamp(0.0, 1.0) * 100.0))],
+        ),
+        None => fill(tr("{used}% of the {window} window used."), &[("used", &used_text), ("window", &window)]),
+    }];
+    if elapsed.is_some_and(|e| used > e + 0.1) {
+        lines.push(tr("At this pace it runs out before it resets.").to_string());
     }
-    tip.push_str(&format!(".\nResets at {}. Reported {}.", format::clock(q.resets_at * 1000), format::ago(q.observed_at, now)));
+    if q.used_percent > 0.0 {
+        lines.push(resets_at(q.resets_at * 1000, now));
+    }
+    lines.push(if q.online {
+        fill(tr("Checked online {time}."), &[("time", &format::ago(q.observed_at, now))])
+    } else {
+        fill(tr("Last seen in {agent}'s logs {time}."), &[("agent", &q.agent.label()), ("time", &format::ago(q.observed_at, now))])
+    });
+    let tip = lines.join("\n");
     row.set_tooltip_text(Some(&tip));
     row
 }
 
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
-}
-
-/// Mean spend over active days among the `days` days before `day`.
-fn active_day_average(ds: &Dataset, day: NaiveDate, days: i64) -> Option<f64> {
-    let (mut total, mut active) = (0.0, 0);
-    for k in 1..=days {
-        let (a, b) = analytics::day_bounds(day - Duration::days(k));
-        let calls = ds.between(a, b);
-        if !calls.is_empty() {
-            total += calls.iter().map(|c| c.usd).sum::<f64>();
-            active += 1;
-        }
+/// "Resets at 15:00.", or tomorrow, or on a later day.
+fn resets_at(ms: i64, now: i64) -> String {
+    let (day, today) = (analytics::date_of(ms), analytics::date_of(now));
+    let time = format::clock(ms);
+    match (day - today).num_days() {
+        ..=0 => fill(tr("Resets at {time}."), &[("time", &time)]),
+        1 => fill(tr("Resets tomorrow at {time}."), &[("time", &time)]),
+        2..=6 => fill(tr("Resets on {day} at {time}."), &[("day", &format::date(day, "%A")), ("time", &time)]),
+        _ => fill(tr("Resets on {day} at {time}."), &[("day", &format::date_short(day)), ("time", &time)]),
     }
-    (active >= 3).then(|| total / active as f64)
 }
 
 fn floor_hour(ms: i64) -> i64 {
@@ -436,7 +534,7 @@ fn timeline_data(calls: &[Call], sessions: &[SessionRow], day: NaiveDate, now: i
     let (a, b) = analytics::day_bounds(day);
     let is_today = (a..b).contains(&now);
     if sessions.is_empty() {
-        let empty = if is_today { "No agent activity yet today" } else { "No agent activity on this day" };
+        let empty = if is_today { tr("No agent activity yet today") } else { tr("No agent activity on this day") };
         return timeline::Data { empty: empty.into(), ..Default::default() };
     }
     const HOUR: i64 = 3_600_000;
@@ -475,7 +573,9 @@ fn timeline_data(calls: &[Call], sessions: &[SessionRow], day: NaiveDate, now: i
             let mut tip = format!("<b>{}–{}</b>", format::clock(s), format::clock(s + bucket_ms));
             for (k, v) in buckets[i].iter().enumerate() {
                 if *v > 0.0 {
-                    tip.push_str(&format!("\n{}  <b>{}</b> requests", Agent::ALL[k].label(), *v as u64));
+                    let n = *v as u64;
+                    tip.push_str(&format!("\n{}  ", Agent::ALL[k].label()));
+                    tip.push_str(&fill(trn("<b>{n}</b> request", "<b>{n}</b> requests", n), &[("n", &n)]));
                 }
             }
             tip.push_str(&format!("\n{}", format::usd(usd[i])));
@@ -502,13 +602,12 @@ fn timeline_data(calls: &[Call], sessions: &[SessionRow], day: NaiveDate, now: i
 fn lane(r: &SessionRow, calls: &[Call]) -> timeline::Lane {
     let mut title = one_line(&r.title);
     let project = r.project.as_ref().map(|p| format!(" · {}", esc(p))).unwrap_or_default();
-    let subagents = match r.subagents {
+    let subagents = match r.subagents as u64 {
         0 => String::new(),
-        1 => " · 1 subagent".into(),
-        n => format!(" · {n} subagents"),
+        n => format!(" · {}", fill(trn("{n} subagent", "{n} subagents", n), &[("n", &n)])),
     };
     let tip = format!(
-        "<b>{}</b>\n{}{}{}\n{}–{} · {}\n{} requests · {} tokens · <b>{}</b>\n<small>{}</small>\n<small>Click for details</small>",
+        "<b>{}</b>\n{}{}{}\n{}–{} · {}\n{}\n<small>{}</small>\n<small>{}</small>",
         esc(&title),
         r.agent.label(),
         project,
@@ -516,10 +615,9 @@ fn lane(r: &SessionRow, calls: &[Call]) -> timeline::Lane {
         format::clock(r.start),
         format::clock(r.end),
         format::span(r.end - r.start),
-        format::count(r.totals.requests),
-        format::tokens(r.totals.tokens.total()),
-        format::usd(r.totals.usd),
+        usage_line(&r.totals),
         esc(&r.models.join(", ")),
+        tr("Click for details"),
     );
     if r.subagents > 0 {
         title.push_str(&format!(" +{}", r.subagents));
@@ -536,6 +634,14 @@ fn lane(r: &SessionRow, calls: &[Call]) -> timeline::Lane {
     }
 }
 
+/// "12 requests · 1.2M tokens · <b>$3.40</b>" for tooltips.
+pub fn usage_line(t: &analytics::Totals) -> String {
+    fill(
+        trn("{n} request · {tokens} tokens · <b>{amount}</b>", "{n} requests · {tokens} tokens · <b>{amount}</b>", t.requests),
+        &[("n", &format::count(t.requests)), ("tokens", &format::tokens(t.tokens.total())), ("amount", &format::usd(t.usd))],
+    )
+}
+
 /// One lane standing in for many small sessions.
 fn other_lane(rest: &[&SessionRow], calls: &[Call]) -> timeline::Lane {
     let mut per_agent: std::collections::HashMap<Agent, u64> = Default::default();
@@ -550,19 +656,19 @@ fn other_lane(rest: &[&SessionRow], calls: &[Call]) -> timeline::Lane {
     let agent = per_agent.into_iter().max_by_key(|(_, n)| *n).map(|(a, _)| a).unwrap_or_default();
     let start = rest.iter().map(|r| r.start).min().unwrap_or(0);
     let end = rest.iter().map(|r| r.end).max().unwrap_or(start);
+    let n = rest.len() as u64;
     let tip = format!(
-        "<b>{} smaller sessions</b>\n{}–{}\n{} requests · {} tokens · <b>{}</b>\n<small>All of them are listed on the Sessions page</small>",
-        rest.len(),
+        "<b>{}</b>\n{}–{}\n{}\n<small>{}</small>",
+        fill(trn("{n} smaller session", "{n} smaller sessions", n), &[("n", &n)]),
         format::clock(start),
         format::clock(end),
-        format::count(t.requests),
-        format::tokens(t.tokens.total()),
-        format::usd(t.usd),
+        usage_line(&t),
+        tr("All of them are listed on the Sessions page"),
     );
     timeline::Lane {
         agent,
         id: String::new(),
-        title: format!("{} more sessions", rest.len()),
+        title: fill(trn("{n} more session", "{n} more sessions", n), &[("n", &n)]),
         cost: format::usd(t.usd),
         tip,
         start,

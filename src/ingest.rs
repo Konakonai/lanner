@@ -13,6 +13,7 @@ use std::time::Instant;
 use rayon::prelude::*;
 use rusqlite::{Connection, params};
 
+use crate::limits;
 use crate::model::{Agent, Call, FileParse, QuotaWindow, SessionMeta};
 use crate::pricing::Catalog;
 use crate::sources::{self, Locations, PARSER_VERSION, SourceFile};
@@ -35,7 +36,10 @@ pub struct Dataset {
     /// Sorted by start time.
     pub calls: Vec<Call>,
     pub sessions: HashMap<SessionKey, SessionMeta>,
+    /// Log and online limits, merged.
     pub quotas: Vec<QuotaWindow>,
+    /// The last online limit check, when those are turned on.
+    pub online: Option<limits::Snapshot>,
     pub stats: ScanStats,
 }
 
@@ -67,12 +71,18 @@ pub struct Engine {
     files: HashMap<PathBuf, Entry>,
     index: Vec<SessionMeta>,
     index_at: Option<Instant>,
+    online: Option<limits::Snapshot>,
 }
 
 impl Engine {
     pub fn open(loc: &Locations, cache_dir: &Path) -> Engine {
         let db = fs::create_dir_all(cache_dir).ok().and_then(|_| open_db(&cache_dir.join("files.sqlite")).ok());
-        Engine { loc: loc.clone(), db, files: HashMap::new(), index: Vec::new(), index_at: None }
+        Engine { loc: loc.clone(), db, files: HashMap::new(), index: Vec::new(), index_at: None, online: None }
+    }
+
+    /// Sets the last online limit check, or none when checks are off.
+    pub fn set_online(&mut self, snap: Option<limits::Snapshot>) {
+        self.online = snap;
     }
 
     /// Rescans everything, reusing cached parses for unchanged files.
@@ -207,6 +217,9 @@ impl Engine {
                 }
             }
         }
+        if let Some(snap) = &self.online {
+            limits::merge(&mut quotas, &snap.windows);
+        }
         for m in &self.index {
             if let Some(agent) = m.agent {
                 merge_meta(sessions.entry((agent, m.id.clone())).or_default(), m);
@@ -263,7 +276,7 @@ impl Engine {
         }
         stats.calls = out.len();
         stats.millis = t0.elapsed().as_millis();
-        Dataset { calls: out, sessions, quotas, stats }
+        Dataset { calls: out, sessions, quotas, online: self.online.clone(), stats }
     }
 
     fn load_cache(&self) -> HashMap<String, (u64, i64, u32, Vec<u8>)> {

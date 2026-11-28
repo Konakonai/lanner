@@ -1,0 +1,1444 @@
+# Simplified Chinese translation of Lanner.
+# This file is distributed under the same license as the lanner package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: lanner\n"
+"Report-Msgid-Bugs-To: https://github.com/Konakonai/lanner/issues\n"
+"POT-Creation-Date: 2026-11-28 11:23+0800\n"
+"PO-Revision-Date: 2026-11-28 13:00+0800\n"
+"Language-Team: Chinese (simplified)\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/format.rs:93
+#, rust-format
+msgid "{n} ms"
+msgstr "{n} ms"
+
+#: src/format.rs:95
+#, rust-format
+msgid "{n} s"
+msgstr "{n} s"
+
+#: src/format.rs:97
+#, rust-format
+msgid "{n} min"
+msgstr "{n} min"
+
+#. TRANSLATORS: tokens per second, a compact unit after a number.
+#: src/format.rs:108
+msgid "tok/s"
+msgstr "tok/s"
+
+#. TRANSLATORS: how many times as much, like "4.2×".
+#: src/format.rs:130
+#, rust-format
+msgid "{n}×"
+msgstr "{n} 倍"
+
+#. TRANSLATORS: a compact duration, days and hours.
+#: src/format.rs:139
+#, rust-format
+msgid "{d}d {h}h"
+msgstr "{d} 天 {h} 小时"
+
+#. TRANSLATORS: a compact duration, hours and minutes.
+#: src/format.rs:142
+#, rust-format
+msgid "{h}h {m}m"
+msgstr "{h} 小时 {m} 分"
+
+#. TRANSLATORS: a compact duration in minutes.
+#: src/format.rs:145
+#, rust-format
+msgid "{m}m"
+msgstr "{m} 分钟"
+
+#. TRANSLATORS: a compact duration in seconds.
+#: src/format.rs:148
+#, rust-format
+msgid "{s}s"
+msgstr "{s} 秒"
+
+#: src/format.rs:159
+msgid "just now"
+msgstr "刚刚"
+
+#: src/format.rs:161
+#, rust-format
+msgid "{n} min ago"
+msgstr "{n} 分钟前"
+
+#: src/format.rs:163
+#, rust-format
+msgid "{n} h ago"
+msgstr "{n} 小时前"
+
+#: src/format.rs:165
+#, rust-format
+msgid "{n} d ago"
+msgstr "{n} 天前"
+
+#: src/format.rs:172 src/ui/models.rs:59 src/ui/today.rs:68 src/ui/today.rs:79
+#: src/ui/window.rs:46 src/ui/window.rs:430
+msgid "Today"
+msgstr "今日"
+
+#: src/format.rs:173
+msgid "Yesterday"
+msgstr "昨天"
+
+#: src/format.rs:180
+msgid "Monday"
+msgstr "星期一"
+
+#: src/format.rs:181
+msgid "Tuesday"
+msgstr "星期二"
+
+#: src/format.rs:182
+msgid "Wednesday"
+msgstr "星期三"
+
+#: src/format.rs:183
+msgid "Thursday"
+msgstr "星期四"
+
+#: src/format.rs:184
+msgid "Friday"
+msgstr "星期五"
+
+#: src/format.rs:185
+msgid "Saturday"
+msgstr "星期六"
+
+#: src/format.rs:186
+msgid "Sunday"
+msgstr "星期日"
+
+#: src/format.rs:192 src/ui/charts/heatmap.rs:86
+msgctxt "short weekday"
+msgid "Mon"
+msgstr "周一"
+
+#: src/format.rs:193
+msgctxt "short weekday"
+msgid "Tue"
+msgstr "周二"
+
+#: src/format.rs:194 src/ui/charts/heatmap.rs:86
+msgctxt "short weekday"
+msgid "Wed"
+msgstr "周三"
+
+#: src/format.rs:195
+msgctxt "short weekday"
+msgid "Thu"
+msgstr "周四"
+
+#: src/format.rs:196 src/ui/charts/heatmap.rs:86
+msgctxt "short weekday"
+msgid "Fri"
+msgstr "周五"
+
+#: src/format.rs:197
+msgctxt "short weekday"
+msgid "Sat"
+msgstr "周六"
+
+#: src/format.rs:198
+msgctxt "short weekday"
+msgid "Sun"
+msgstr "周日"
+
+#: src/format.rs:204
+msgid "January"
+msgstr "一月"
+
+#: src/format.rs:205
+msgid "February"
+msgstr "二月"
+
+#: src/format.rs:206
+msgid "March"
+msgstr "三月"
+
+#: src/format.rs:207
+msgid "April"
+msgstr "四月"
+
+#: src/format.rs:208
+msgid "May"
+msgstr "五月"
+
+#: src/format.rs:209
+msgid "June"
+msgstr "六月"
+
+#: src/format.rs:210
+msgid "July"
+msgstr "七月"
+
+#: src/format.rs:211
+msgid "August"
+msgstr "八月"
+
+#: src/format.rs:212
+msgid "September"
+msgstr "九月"
+
+#: src/format.rs:213
+msgid "October"
+msgstr "十月"
+
+#: src/format.rs:214
+msgid "November"
+msgstr "十一月"
+
+#: src/format.rs:215
+msgid "December"
+msgstr "十二月"
+
+#: src/format.rs:221
+msgctxt "short month"
+msgid "Jan"
+msgstr "1月"
+
+#: src/format.rs:222
+msgctxt "short month"
+msgid "Feb"
+msgstr "2月"
+
+#: src/format.rs:223
+msgctxt "short month"
+msgid "Mar"
+msgstr "3月"
+
+#: src/format.rs:224
+msgctxt "short month"
+msgid "Apr"
+msgstr "4月"
+
+#: src/format.rs:225
+msgctxt "short month"
+msgid "May"
+msgstr "5月"
+
+#: src/format.rs:226
+msgctxt "short month"
+msgid "Jun"
+msgstr "6月"
+
+#: src/format.rs:227
+msgctxt "short month"
+msgid "Jul"
+msgstr "7月"
+
+#: src/format.rs:228
+msgctxt "short month"
+msgid "Aug"
+msgstr "8月"
+
+#: src/format.rs:229
+msgctxt "short month"
+msgid "Sep"
+msgstr "9月"
+
+#: src/format.rs:230
+msgctxt "short month"
+msgid "Oct"
+msgstr "10月"
+
+#: src/format.rs:231
+msgctxt "short month"
+msgid "Nov"
+msgstr "11月"
+
+#: src/format.rs:232
+msgctxt "short month"
+msgid "Dec"
+msgstr "12月"
+
+#. TRANSLATORS: a chrono date format, like "November 27, 2026". %B and
+#. %b are month names, %A and %a weekday names, all translated here too.
+#: src/format.rs:256
+msgid "%B %-d, %Y"
+msgstr "%Y年%-m月%-d日"
+
+#. TRANSLATORS: a chrono date format for chart labels, like "Nov 27".
+#: src/format.rs:261
+msgid "%b %-d"
+msgstr "%-m月%-d日"
+
+#: src/limits.rs:117
+#, rust-format
+msgid ""
+"The sign-in saved by the claude command expired on {date}. Running claude "
+"renews it; Claude Desktop keeps its own sign-in, which Lanner can't use."
+msgstr ""
+"claude 命令保存的登录凭据已于 {date} 过期，运行 claude 即可续期。Claude 桌面"
+"端的登录凭据保存在应用内部，Lanner 无法读取。"
+
+#: src/limits.rs:122
+#, rust-format
+msgid ""
+"The sign-in saved by {command} expired on {date}. Running {command} renews "
+"it."
+msgstr "{command} 保存的登录凭据已于 {date} 过期，运行 {command} 即可续期。"
+
+#: src/limits.rs:125
+#, rust-format
+msgid "The saved sign-in no longer works. Run {command} to sign in again."
+msgstr "已保存的登录凭据失效，请运行 {command} 重新登录。"
+
+#: src/limits.rs:126
+#, rust-format
+msgid "The check failed: {error}"
+msgstr "查询失败：{error}"
+
+#. TRANSLATORS: a plan and its price, like "Claude Pro ($20.00 a month)".
+#: src/plans.rs:171
+#, rust-format
+msgid "{agent} {plan} ({amount} a month)"
+msgstr "{agent} {plan}（{amount}/月）"
+
+#. TRANSLATORS: what separates the items of a list.
+#: src/plans.rs:178
+msgid ", "
+msgstr "、"
+
+#: src/ui/charts/bars.rs:166
+msgid "Total"
+msgstr "合计"
+
+#: src/ui/charts/bars.rs:170 src/ui/history.rs:308
+msgid "No activity"
+msgstr "暂无记录"
+
+#: src/ui/charts/composition.rs:70
+#, rust-format
+msgid "Output includes {tokens} reasoning"
+msgstr "含推理 {tokens}"
+
+#: src/ui/charts/context.rs:88
+msgid "Running total"
+msgstr "累计"
+
+#: src/ui/charts/context.rs:149
+#, rust-format
+msgid "request {n}"
+msgstr "第 {n} 次请求"
+
+#: src/ui/charts/context.rs:172
+#, rust-format
+msgid "Request {n} · {time}"
+msgstr "第 {n} 次请求 · {time}"
+
+#: src/ui/charts/context.rs:175
+#, rust-format
+msgid ""
+"Context <b>{tokens}</b>  ({cached} cached, {written} written, {new} new)"
+msgstr ""
+"上下文 <b>{tokens}</b>（缓存读取 {cached}，缓存写入 {written}，新输入 {new}）"
+
+#: src/ui/charts/context.rs:183
+#, rust-format
+msgid "Output <b>{tokens}</b>"
+msgstr "输出 <b>{tokens}</b>"
+
+#: src/ui/charts/context.rs:187
+#, rust-format
+msgid "First token after {time}"
+msgstr "首字延迟 {time}"
+
+#: src/ui/charts/context.rs:193
+#, rust-format
+msgid "API value <b>{amount}</b>"
+msgstr "等效 API 价值 <b>{amount}</b>"
+
+#: src/ui/charts/context.rs:196
+#, rust-format
+msgid "{amount} so far"
+msgstr "累计 {amount}"
+
+#. TRANSLATORS: the two ends of the heatmap's color scale.
+#: src/ui/charts/heatmap.rs:128
+msgid "Less"
+msgstr "少"
+
+#: src/ui/charts/heatmap.rs:128
+msgid "More"
+msgstr "多"
+
+#: src/ui/charts/ranked.rs:46
+msgid "Nothing in this range"
+msgstr "该时段无数据"
+
+#: src/ui/charts/strip.rs:58
+#, rust-format
+msgid ""
+"Median <b>{median}</b>\n"
+"Middle half {p25} – {p75}\n"
+"10th–90th percentile {p10} – {p90}\n"
+"<small>{n} request measured</small>"
+msgid_plural ""
+"Median <b>{median}</b>\n"
+"Middle half {p25} – {p75}\n"
+"10th–90th percentile {p10} – {p90}\n"
+"<small>{n} requests measured</small>"
+msgstr[0] ""
+"中位数 <b>{median}</b>\n"
+"P25–P75 {p25} – {p75}\n"
+"P10–P90 {p10} – {p90}\n"
+"<small>共 {n} 次请求</small>"
+
+#: src/ui/charts/timeline.rs:149 src/ui/history.rs:84 src/ui/history.rs:92
+#: src/ui/models.rs:142 src/ui/session.rs:87 src/ui/today.rs:102
+#: src/ui/today.rs:144
+msgid "Requests"
+msgstr "请求数"
+
+#: src/ui/charts/timeline.rs:151
+#, rust-format
+msgid "peak {n} / {minutes} min"
+msgstr "峰值 {n} / {minutes} min"
+
+#: src/ui/history.rs:50 src/ui/history.rs:90
+msgid "Daily API value"
+msgstr "每日等效 API 价值"
+
+#: src/ui/history.rs:51
+msgid "Weekly API value"
+msgstr "每周等效 API 价值"
+
+#: src/ui/history.rs:52
+msgid "Daily tokens"
+msgstr "每日 Token 数"
+
+#: src/ui/history.rs:53
+msgid "Weekly tokens"
+msgstr "每周 Token 数"
+
+#: src/ui/history.rs:54
+msgid "Daily requests"
+msgstr "每日请求数"
+
+#: src/ui/history.rs:55
+msgid "Weekly requests"
+msgstr "每周请求数"
+
+#: src/ui/history.rs:62
+#, rust-format
+msgid "{amount} · {tokens} tokens · {n} request"
+msgid_plural "{amount} · {tokens} tokens · {n} requests"
+msgstr[0] "{amount} · {tokens} Token · {n} 次请求"
+
+#: src/ui/history.rs:72 src/ui/window.rs:47 src/ui/window.rs:431
+msgid "History"
+msgstr "历史"
+
+#: src/ui/history.rs:76 src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "30 days"
+msgstr "30 天"
+
+#: src/ui/history.rs:76 src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "7 days"
+msgstr "7 天"
+
+#: src/ui/history.rs:76 src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "90 days"
+msgstr "90 天"
+
+#: src/ui/history.rs:76
+msgid "Year"
+msgstr "1 年"
+
+#: src/ui/history.rs:82 src/ui/history.rs:92 src/ui/models.rs:144
+#: src/ui/session.rs:77 src/ui/session.rs:212 src/ui/today.rs:100
+#: src/ui/today.rs:149
+msgid "API value"
+msgstr "等效 API 价值"
+
+#: src/ui/history.rs:83 src/ui/history.rs:92 src/ui/models.rs:143
+#: src/ui/session.rs:89 src/ui/today.rs:101 src/ui/today.rs:145
+msgid "Tokens"
+msgstr "Token 数"
+
+#: src/ui/history.rs:85
+msgid "Active days"
+msgstr "活跃天数"
+
+#: src/ui/history.rs:107
+msgid "Past year"
+msgstr "近一年"
+
+#: src/ui/history.rs:118
+msgid "Projects by API value"
+msgstr "各项目等效 API 价值"
+
+#: src/ui/history.rs:123
+msgid "Models by API value"
+msgstr "各模型等效 API 价值"
+
+#: src/ui/history.rs:203
+#, rust-format
+msgid "{amount} per day"
+msgstr "日均 {amount}"
+
+#: src/ui/history.rs:207
+#, rust-format
+msgid "{times} plan cost"
+msgstr "订阅费 {times}"
+
+#: src/ui/history.rs:209
+#, rust-format
+msgid ""
+"Plans: {list} ({amount}). Each counts from the day its agent first shows up "
+"in the logs. Change them in Preferences."
+msgstr ""
+"订阅方案：{list}（共 {amount}）。各方案自对应 Agent 首次出现在日志的日期起计"
+"算，可在设置中修改。"
+
+#: src/ui/history.rs:217 src/ui/session.rs:93 src/ui/today.rs:325
+#, rust-format
+msgid "{percent} cache hit"
+msgstr "缓存命中率 {percent}"
+
+#: src/ui/history.rs:220 src/ui/today.rs:328
+#, rust-format
+msgid "{tokens} output"
+msgstr "输出 {tokens}"
+
+#: src/ui/history.rs:225 src/ui/sessions.rs:167 src/ui/today.rs:339
+#, rust-format
+msgid "{n} session"
+msgid_plural "{n} sessions"
+msgstr[0] "{n} 个会话"
+
+#: src/ui/history.rs:227
+#, rust-format
+msgid "{n} per active day"
+msgstr "活跃日均 {n} 次"
+
+#: src/ui/history.rs:233
+#, rust-format
+msgid "On a {n}-day streak, your longest"
+msgstr "连续 {n} 天（历史最长）"
+
+#: src/ui/history.rs:235
+#, rust-format
+msgid "On a {n}-day streak · best {best}"
+msgstr "连续 {n} 天 · 最长 {best} 天"
+
+#: src/ui/history.rs:237
+#, rust-format
+msgid "Longest streak {n} day"
+msgid_plural "Longest streak {n} days"
+msgstr[0] "最长连续 {n} 天"
+
+#. TRANSLATORS: after the number of active days, like "23 of 30".
+#: src/ui/history.rs:240
+#, rust-format
+msgid "of {n}"
+msgstr "/ {n} 天"
+
+#: src/ui/history.rs:276 src/ui/history.rs:368
+#, rust-format
+msgid "{n} active day"
+msgid_plural "{n} active days"
+msgstr[0] "活跃 {n} 天"
+
+#: src/ui/history.rs:285
+msgid "No project"
+msgstr "无项目"
+
+#. TRANSLATORS: a chrono date format, like "Fri, Nov 27 2026".
+#: src/ui/history.rs:306 src/ui/session.rs:44
+msgid "%a, %b %-d %Y"
+msgstr "%Y年%-m月%-d日 %a"
+
+#. TRANSLATORS: a chrono date format, like "Fri, Nov 27".
+#: src/ui/history.rs:323 src/ui/history.rs:416
+msgid "%a, %b %-d"
+msgstr "%-m月%-d日 %a"
+
+#: src/ui/history.rs:327
+msgid "Click to open the day"
+msgstr "点击查看当日详情"
+
+#. TRANSLATORS: a chrono date format for short chart labels, like "Fri 27".
+#: src/ui/history.rs:339
+msgid "%a %-d"
+msgstr "%-d日 %a"
+
+#: src/ui/history.rs:394
+#, rust-format
+msgid "{n} session · mostly {agent}"
+msgid_plural "{n} sessions · mostly {agent}"
+msgstr[0] "{n} 个会话 · 以 {agent} 为主"
+
+#: src/ui/history.rs:415 src/ui/history.rs:428
+msgid "Busiest day"
+msgstr "最活跃日"
+
+#: src/ui/history.rs:418 src/ui/history.rs:459
+#, rust-format
+msgid "{n} request · {amount}"
+msgid_plural "{n} requests · {amount}"
+msgstr[0] "{n} 次请求 · {amount}"
+
+#: src/ui/history.rs:428
+msgid "No activity yet"
+msgstr "暂无记录"
+
+#: src/ui/history.rs:438
+msgid "Peak hour"
+msgstr "高峰时段"
+
+#: src/ui/history.rs:440
+#, rust-format
+msgid "{percent} of requests start in this hour"
+msgstr "{percent} 的请求在此时段发起"
+
+#: src/ui/history.rs:454
+msgid "Busiest session"
+msgstr "最活跃会话"
+
+#: src/ui/history.rs:477
+msgid "Fastest model"
+msgstr "最快模型"
+
+#: src/ui/history.rs:480
+#, rust-format
+msgid "{speed} tok/s median over {n} request"
+msgid_plural "{speed} tok/s median over {n} requests"
+msgstr[0] "中位速度 {speed} tok/s（{n} 次请求）"
+
+#: src/ui/mod.rs:107
+#, rust-format
+msgid "Could not save settings: {error}"
+msgstr "无法保存设置：{error}"
+
+#: src/ui/mod.rs:319
+msgid "Reading agent logs…"
+msgstr "正在读取 Agent 日志…"
+
+#: src/ui/mod.rs:326 src/ui/mod.rs:380
+msgid "Updating prices…"
+msgstr "正在更新价格…"
+
+#: src/ui/mod.rs:329 src/ui/mod.rs:386
+#, rust-format
+msgid "Could not update prices: {error}"
+msgstr "价格更新失败：{error}"
+
+#: src/ui/mod.rs:374
+msgid "Rescanning…"
+msgstr "正在重新扫描…"
+
+#: src/ui/mod.rs:384
+#, rust-format
+msgid "Prices updated · {n} models"
+msgstr "价格已更新 · {n} 个模型"
+
+#: src/ui/models.rs:49 src/ui/today.rs:138 src/ui/window.rs:48
+#: src/ui/window.rs:432
+msgid "Models"
+msgstr "模型"
+
+#: src/ui/models.rs:51
+msgid ""
+"Output speed is decode tok/s after the first token. Bars show P10–P90 "
+"(thin), P25–P75 (thick), and median (tick)."
+msgstr ""
+"输出速度为首字之后的每秒解码 Token 数。细线表示 P10–P90，粗条表示 P25–P75，竖"
+"线表示中位数。"
+
+#: src/ui/models.rs:59 src/ui/sessions.rs:44
+msgid "All"
+msgstr "全部"
+
+#: src/ui/models.rs:98 src/ui/today.rs:384
+#, rust-format
+msgid "{n} model"
+msgid_plural "{n} models"
+msgstr[0] "{n} 个模型"
+
+#: src/ui/models.rs:99 src/ui/sessions.rs:196
+#, rust-format
+msgid "{n} request"
+msgid_plural "{n} requests"
+msgstr[0] "{n} 次请求"
+
+#: src/ui/models.rs:141 src/ui/session.rs:196 src/ui/today.rs:143
+msgid "Model"
+msgstr "模型"
+
+#: src/ui/models.rs:145
+msgid "Per request"
+msgstr "次均费用"
+
+#: src/ui/models.rs:146 src/ui/today.rs:146
+msgid "Cache hit"
+msgstr "缓存命中率"
+
+#: src/ui/models.rs:147
+msgid "Output speed, tok/s"
+msgstr "输出速度（tok/s）"
+
+#: src/ui/models.rs:148 src/ui/models.rs:150
+msgid "Median"
+msgstr "中位数"
+
+#: src/ui/models.rs:149
+msgid "First token, s"
+msgstr "首字延迟（s）"
+
+#: src/ui/models.rs:156 src/ui/today.rs:371
+msgid "unpriced"
+msgstr "未定价"
+
+#: src/ui/models.rs:174
+#, rust-format
+msgid "{n} session · last used {time}"
+msgid_plural "{n} sessions · last used {time}"
+msgstr[0] "{n} 个会话 · 最近使用：{time}"
+
+#: src/ui/models.rs:193
+msgid "No requests in this range"
+msgstr "该时段无请求"
+
+#: src/ui/preferences.rs:66 src/ui/window.rs:81 src/ui/window.rs:445
+msgid "Preferences"
+msgstr "设置"
+
+#: src/ui/preferences.rs:71
+msgid "Plan Limits"
+msgstr "用量限额"
+
+#: src/ui/preferences.rs:73
+msgid "Check Now"
+msgstr "立即查询"
+
+#: src/ui/preferences.rs:78
+msgid ""
+"Queries Anthropic and OpenAI directly so limits include other devices. Reads "
+"local claude and codex CLI sign-ins only — never stored, renewed, or sent "
+"elsewhere. Claude Desktop keeps its sign-in inside the app and cannot be "
+"read."
+msgstr ""
+"直接向 Anthropic 和 OpenAI 查询限额，涵盖其他设备的用量。仅读取本地 claude / "
+"codex CLI 凭据，绝不保存、续期或外发；Claude 桌面端的内置凭据无法读取。"
+
+#: src/ui/preferences.rs:81
+msgid "Check limits online"
+msgstr "在线查询用量限额"
+
+#: src/ui/preferences.rs:81
+msgid "Every 5 minutes using local CLI sign-in"
+msgstr "每 5 分钟通过本地 CLI 凭据查询"
+
+#: src/ui/preferences.rs:93
+msgid "Compare your subscription cost with API value."
+msgstr "将订阅费用与等效 API 价值对比。"
+
+#: src/ui/preferences.rs:93
+msgid "Plans"
+msgstr "订阅方案"
+
+#: src/ui/preferences.rs:105
+msgid "Price per month"
+msgstr "月费"
+
+#: src/ui/preferences.rs:106
+msgid "US dollars"
+msgstr "美元"
+
+#: src/ui/preferences.rs:111
+msgid "Last 30 days"
+msgstr "近 30 天"
+
+#: src/ui/preferences.rs:165
+#, rust-format
+msgid "Detected: {plan}"
+msgstr "自动识别：{plan}"
+
+#: src/ui/preferences.rs:166
+msgid "Not set"
+msgstr "未设置"
+
+#: src/ui/preferences.rs:169
+msgid "Other plan"
+msgstr "其他方案"
+
+#: src/ui/preferences.rs:169
+msgid "Pay per token"
+msgstr "按量付费"
+
+#: src/ui/preferences.rs:232
+#, rust-format
+msgid "From {app}'s settings · {amount} a month at list price"
+msgstr "来自 {app} 设置 · 标价 {amount}/月"
+
+#: src/ui/preferences.rs:234
+#, rust-format
+msgid "From {app}'s settings (no list price — pick Other plan to set one)"
+msgstr "来自 {app} 设置（无公开标价，可选“其他方案”填写）"
+
+#: src/ui/preferences.rs:236
+msgid "Excluded from plan comparison"
+msgstr "不参与订阅对比"
+
+#: src/ui/preferences.rs:237
+msgid "Billed at API prices"
+msgstr "按 API 单价计费"
+
+#: src/ui/preferences.rs:255 src/ui/today.rs:412 src/ui/today.rs:420
+msgid "Checking…"
+msgstr "正在查询…"
+
+#: src/ui/preferences.rs:262 src/ui/today.rs:453
+#, rust-format
+msgid "{name} plan"
+msgstr "{name} 订阅"
+
+#. TRANSLATORS: when a limit was last checked online, like "checked 2 min ago".
+#: src/ui/preferences.rs:263 src/ui/today.rs:458
+#, rust-format
+msgid "checked {time}"
+msgstr "在线查询：{time}"
+
+#: src/ui/preferences.rs:265 src/ui/today.rs:409
+#, rust-format
+msgid "Checked {time}"
+msgstr "在线查询：{time}"
+
+#: src/ui/preferences.rs:269
+msgid "Not signed in with a ChatGPT account"
+msgstr "未登录 ChatGPT 账号"
+
+#: src/ui/preferences.rs:270
+msgid "Not signed in with a Claude account"
+msgstr "未登录 Claude 账号"
+
+#: src/ui/preferences.rs:273
+msgid "Not checked yet"
+msgstr "尚未查询"
+
+#: src/ui/preferences.rs:285
+#, rust-format
+msgid ""
+"Plans cost {plans}; the work done on them is worth {value} at API prices "
+"({times})"
+msgstr "订阅费 {plans}，等效 API 价值 {value}（{times}）"
+
+#: src/ui/preferences.rs:288
+msgid "Only pay-per-token agents: the API value is the bill"
+msgstr "均为按量付费，等效 API 价值即实际账单"
+
+#: src/ui/preferences.rs:289
+msgid "Pick a plan above to compare its price with the API value"
+msgstr "在上方选择订阅方案后，即可与等效 API 价值对比"
+
+#: src/ui/prices.rs:42
+msgid "Prices"
+msgstr "价格"
+
+#: src/ui/prices.rs:47
+msgid "From models.dev and OpenRouter."
+msgstr "数据来自 models.dev 与 OpenRouter。"
+
+#: src/ui/prices.rs:47
+msgid "Price List"
+msgstr "价格表"
+
+#: src/ui/prices.rs:51
+#, rust-format
+msgid "{n} model · updated {time}"
+msgid_plural "{n} models · updated {time}"
+msgstr[0] "{n} 个模型 · 更新：{time}"
+
+#: src/ui/prices.rs:55
+msgid "Not downloaded yet"
+msgstr "尚未下载"
+
+#: src/ui/prices.rs:59
+#, rust-format
+msgid "Last update failed: {error}"
+msgstr "上次更新失败：{error}"
+
+#: src/ui/prices.rs:61
+msgid "Catalog"
+msgstr "价格库"
+
+#: src/ui/prices.rs:62
+msgid "Update"
+msgstr "更新"
+
+#: src/ui/prices.rs:68
+msgid "Updating…"
+msgstr "正在更新…"
+
+#: src/ui/prices.rs:75
+msgid "Overrides"
+msgstr "自定义价格"
+
+#: src/ui/prices.rs:76
+msgid "Open"
+msgstr "打开"
+
+#: src/ui/prices.rs:85
+#, rust-format
+msgid "Could not create {path}: {error}"
+msgstr "无法创建 {path}：{error}"
+
+#: src/ui/prices.rs:95
+#, rust-format
+msgid "Could not open the file: {error}"
+msgstr "无法打开文件：{error}"
+
+#: src/ui/prices.rs:102
+msgid "Reload after editing"
+msgstr "编辑后重新加载"
+
+#: src/ui/prices.rs:110
+msgid "Overrides reloaded"
+msgstr "已重新加载自定义价格"
+
+#: src/ui/prices.rs:118
+msgid "Unpriced Models"
+msgstr "未定价模型"
+
+#: src/ui/prices.rs:120
+msgid "Every model in your logs has a price."
+msgstr "日志中的模型均已定价。"
+
+#: src/ui/prices.rs:122
+msgid ""
+"Counted as $0 until mapped to a catalog model (e.g. gemini-3-pro-preview)."
+msgstr "映射到价格库中的模型前按 $0 计（如 gemini-3-pro-preview）。"
+
+#: src/ui/prices.rs:130
+#, rust-format
+msgid "{n} request, {tokens} tokens"
+msgid_plural "{n} requests, {tokens} tokens"
+msgstr[0] "{n} 次请求，{tokens} Token"
+
+#: src/ui/prices.rs:145
+#, rust-format
+msgid "No price found for “{model}”."
+msgstr "未找到“{model}”的价格。"
+
+#: src/ui/prices.rs:148
+#, rust-format
+msgid "Try {list}."
+msgstr "可尝试：{list}。"
+
+#: src/ui/prices.rs:161
+#, rust-format
+msgid "{model} is now priced as {target}"
+msgstr "{model} 已按 {target} 计价"
+
+#: src/ui/prices.rs:163
+#, rust-format
+msgid "Could not save: {error}"
+msgstr "无法保存：{error}"
+
+#: src/ui/session.rs:32
+msgid "No requests recorded for this session"
+msgstr "该会话无请求记录"
+
+#: src/ui/session.rs:49
+msgid "Copy session ID"
+msgstr "复制会话 ID"
+
+#: src/ui/session.rs:56
+msgid "Session ID copied"
+msgstr "已复制会话 ID"
+
+#: src/ui/session.rs:60
+msgid "Copy Resume Command"
+msgstr "复制续聊命令"
+
+#: src/ui/session.rs:67
+msgid "Resume command copied"
+msgstr "已复制续聊命令"
+
+#: src/ui/session.rs:81
+#, rust-format
+msgid "{amount} saved by caching"
+msgstr "缓存节省 {amount}"
+
+#: src/ui/session.rs:84
+#, rust-format
+msgid "{n} unpriced"
+msgid_plural "{n} unpriced"
+msgstr[0] "{n} 次请求未定价"
+
+#: src/ui/session.rs:88
+#, rust-format
+msgid "over {time}"
+msgstr "历时 {time}"
+
+#: src/ui/session.rs:95
+msgid "Peak context"
+msgstr "上下文峰值"
+
+#: src/ui/session.rs:99
+#, rust-format
+msgid "{tokens} output in total"
+msgstr "累计输出 {tokens}"
+
+#: src/ui/session.rs:101 src/ui/today.rs:103
+msgid "Output speed"
+msgstr "输出速度"
+
+#: src/ui/session.rs:102
+#, rust-format
+msgid "first token in {time}"
+msgstr "首字延迟 {time}"
+
+#: src/ui/session.rs:117
+#, rust-format
+msgid "Models: {list}"
+msgstr "模型：{list}"
+
+#: src/ui/session.rs:126
+#, rust-format
+msgid "{n} subagent conversation"
+msgid_plural "{n} subagent conversations"
+msgstr[0] "{n} 个子 Agent 对话"
+
+#: src/ui/session.rs:135
+msgid "Context per request"
+msgstr "单次请求上下文"
+
+#. TRANSLATORS: the main conversation of a session, as opposed to its subagents.
+#: src/ui/session.rs:148
+msgid "main"
+msgstr "主对话"
+
+#: src/ui/session.rs:154
+#, rust-format
+msgid "subagent {id}"
+msgstr "子 Agent {id}"
+
+#: src/ui/session.rs:191
+msgid "Time"
+msgstr "时间"
+
+#: src/ui/session.rs:193
+msgid "Conversation"
+msgstr "对话"
+
+#: src/ui/session.rs:200
+msgid "Context"
+msgstr "上下文"
+
+#: src/ui/session.rs:201
+msgid "Cached"
+msgstr "缓存读"
+
+#. TRANSLATORS: a table column: cache tokens written by a request.
+#: src/ui/session.rs:206
+msgid "Written"
+msgstr "缓存写"
+
+#. TRANSLATORS: a table column: input tokens that were not cached.
+#: src/ui/session.rs:208
+msgid "New"
+msgstr "新输入"
+
+#: src/ui/session.rs:209 src/ui/theme.rs:70
+msgid "Output"
+msgstr "输出"
+
+#: src/ui/session.rs:210 src/ui/today.rs:148
+msgid "First token"
+msgstr "首字延迟"
+
+#: src/ui/session.rs:215
+#, rust-format
+msgid "{amount} · {n} call"
+msgid_plural "{amount} · {n} calls"
+msgstr[0] "{amount} · {n} 次调用"
+
+#: src/ui/sessions.rs:39 src/ui/window.rs:49 src/ui/window.rs:433
+msgid "Sessions"
+msgstr "会话"
+
+#: src/ui/sessions.rs:48
+msgid "Search titles, projects, models"
+msgstr "搜索标题、项目、模型"
+
+#: src/ui/sessions.rs:49
+msgid "All agents"
+msgstr "全部 Agent"
+
+#: src/ui/sessions.rs:75
+msgid "No sessions"
+msgstr "无会话"
+
+#: src/ui/sessions.rs:76
+msgid "Nothing matches these filters."
+msgstr "没有符合筛选条件的会话。"
+
+#: src/ui/sessions.rs:199 src/ui/today.rs:607
+#, rust-format
+msgid "{n} subagent"
+msgid_plural "{n} subagents"
+msgstr[0] "{n} 个子 Agent"
+
+#: src/ui/sessions.rs:222
+#, rust-format
+msgid "Today {time}"
+msgstr "今日 {time}"
+
+#: src/ui/sessions.rs:224
+#, rust-format
+msgid "Yesterday {time}"
+msgstr "昨天 {time}"
+
+#. TRANSLATORS: a chrono format for a day this week, like "Fri"; the time follows.
+#: src/ui/sessions.rs:227
+msgid "%a"
+msgstr "%a"
+
+#: src/ui/sessions.rs:231
+msgid "%b %-d, %Y"
+msgstr "%Y年%-m月%-d日"
+
+#: src/ui/theme.rs:70
+msgid "Cache read"
+msgstr "缓存读取"
+
+#: src/ui/theme.rs:70
+msgid "Cache write"
+msgstr "缓存写入"
+
+#: src/ui/theme.rs:70
+msgid "New input"
+msgstr "新输入"
+
+#: src/ui/today.rs:78
+msgid "Previous day (Alt+←)"
+msgstr "前一天（Alt+←）"
+
+#: src/ui/today.rs:80
+msgid "Back to today (Alt+Home)"
+msgstr "回到今日（Alt+Home）"
+
+#: src/ui/today.rs:82
+msgid "Next day (Alt+→)"
+msgstr "后一天（Alt+→）"
+
+#: src/ui/today.rs:91
+msgid "Go to a day"
+msgstr "跳转到日期"
+
+#: src/ui/today.rs:110
+msgid "Rate limits"
+msgstr "用量限额"
+
+#: src/ui/today.rs:115
+msgid "Check now"
+msgstr "立即查询"
+
+#: src/ui/today.rs:117
+msgid "Check Online…"
+msgstr "在线查询…"
+
+#: src/ui/today.rs:120
+msgid "Check live limits from Anthropic and OpenAI instead of local logs"
+msgstr "改为在线向 Anthropic 和 OpenAI 查询实时限额"
+
+#: src/ui/today.rs:131
+msgid "Activity"
+msgstr "动态"
+
+#: src/ui/today.rs:147
+msgid "Speed"
+msgstr "速度"
+
+#: src/ui/today.rs:314
+#, rust-format
+msgid "last request {time}"
+msgstr "最近请求：{time}"
+
+#: src/ui/today.rs:336
+#, rust-format
+msgid "{n} agent"
+msgid_plural "{n} agents"
+msgstr[0] "{n} 个 Agent"
+
+#: src/ui/today.rs:346
+#, rust-format
+msgid "first token in {time} (median)"
+msgstr "中位首字延迟 {time}"
+
+#: src/ui/today.rs:349
+msgid "No timing data"
+msgstr "暂无测速数据"
+
+#: src/ui/today.rs:403
+#, rust-format
+msgid "{agent}: {problem}"
+msgstr "{agent}：{problem}"
+
+#: src/ui/today.rs:410
+#, rust-format
+msgid "Checked online at {time}"
+msgstr "在线查询时间：{time}"
+
+#: src/ui/today.rs:431
+msgid "5-hour"
+msgstr "5 小时"
+
+#: src/ui/today.rs:432
+msgid "Weekly"
+msgstr "每周"
+
+#: src/ui/today.rs:433
+#, rust-format
+msgid "{n}-day"
+msgstr "{n} 天"
+
+#: src/ui/today.rs:434
+#, rust-format
+msgid "{n}-hour"
+msgstr "{n} 小时"
+
+#: src/ui/today.rs:435
+#, rust-format
+msgid "{n}-minute"
+msgstr "{n} 分钟"
+
+#. TRANSLATORS: when a limit was last written to an agent's logs, like "logged 3 h ago".
+#: src/ui/today.rs:461
+#, rust-format
+msgid "logged {time}"
+msgstr "日志记录：{time}"
+
+#: src/ui/today.rs:479
+msgid "not used yet"
+msgstr "尚未使用"
+
+#: src/ui/today.rs:479
+#, rust-format
+msgid "resets in {time}"
+msgstr "{time} 后重置"
+
+#: src/ui/today.rs:490
+#, rust-format
+msgid "{used}% of the {window} window used, {passed}% of its time gone."
+msgstr "{window}：已用 {used}% 额度，窗口时间已过 {passed}%。"
+
+#: src/ui/today.rs:493
+#, rust-format
+msgid "{used}% of the {window} window used."
+msgstr "{window}：已用 {used}% 额度。"
+
+#: src/ui/today.rs:496
+msgid "At this pace it runs out before it resets."
+msgstr "按当前速度，将在重置前用尽。"
+
+#: src/ui/today.rs:502
+#, rust-format
+msgid "Checked online {time}."
+msgstr "最近一次在线查询：{time}。"
+
+#: src/ui/today.rs:504
+#, rust-format
+msgid "Last seen in {agent}'s logs {time}."
+msgstr "最近一次记录于 {agent} 日志：{time}。"
+
+#: src/ui/today.rs:516
+#, rust-format
+msgid "Resets at {time}."
+msgstr "将于 {time} 重置。"
+
+#: src/ui/today.rs:517
+#, rust-format
+msgid "Resets tomorrow at {time}."
+msgstr "将于明天 {time} 重置。"
+
+#: src/ui/today.rs:518 src/ui/today.rs:519
+#, rust-format
+msgid "Resets on {day} at {time}."
+msgstr "将于 {day} {time} 重置。"
+
+#: src/ui/today.rs:537
+msgid "No agent activity on this day"
+msgstr "当日暂无 Agent 请求"
+
+#: src/ui/today.rs:537
+msgid "No agent activity yet today"
+msgstr "今日暂无 Agent 请求"
+
+#: src/ui/today.rs:578
+#, rust-format
+msgid "<b>{n}</b> request"
+msgid_plural "<b>{n}</b> requests"
+msgstr[0] "<b>{n}</b> 次请求"
+
+#: src/ui/today.rs:620
+msgid "Click for details"
+msgstr "点击查看详情"
+
+#: src/ui/today.rs:640
+#, rust-format
+msgid "{n} request · {tokens} tokens · <b>{amount}</b>"
+msgid_plural "{n} requests · {tokens} tokens · <b>{amount}</b>"
+msgstr[0] "{n} 次请求 · {tokens} Token · <b>{amount}</b>"
+
+#: src/ui/today.rs:662
+#, rust-format
+msgid "{n} smaller session"
+msgid_plural "{n} smaller sessions"
+msgstr[0] "另有 {n} 个简短会话"
+
+#: src/ui/today.rs:666
+msgid "All of them are listed on the Sessions page"
+msgstr "完整列表见“会话”页"
+
+#: src/ui/today.rs:671
+#, rust-format
+msgid "{n} more session"
+msgid_plural "{n} more sessions"
+msgstr[0] "其余 {n} 个会话"
+
+#: src/ui/widgets.rs:12
+msgid ""
+"Cost at provider API prices. On a flat-rate plan, read this as usage value "
+"rather than a bill."
+msgstr ""
+"按各服务商 API 单价折算的费用。订阅方案按月定额计费，请视为等效 API 价值而非"
+"实际账单。"
+
+#: src/ui/window.rs:61 src/ui/window.rs:352
+msgid "Idle"
+msgstr "空闲"
+
+#: src/ui/window.rs:76
+msgid "Rescan Logs"
+msgstr "重新扫描日志"
+
+#: src/ui/window.rs:77
+msgid "Update Prices"
+msgstr "更新价格"
+
+#: src/ui/window.rs:78
+msgid "Prices…"
+msgstr "价格…"
+
+#: src/ui/window.rs:82
+msgid "Keyboard Shortcuts"
+msgstr "键盘快捷键"
+
+#: src/ui/window.rs:83
+msgid "About Lanner"
+msgstr "关于 Lanner"
+
+#: src/ui/window.rs:89
+msgid "Main Menu"
+msgstr "主菜单"
+
+#: src/ui/window.rs:94
+msgid "Set Prices"
+msgstr "设置价格"
+
+#: src/ui/window.rs:354
+#, rust-format
+msgid "Last request {time}"
+msgstr "最近请求：{time}"
+
+#: src/ui/window.rs:355
+msgid "No requests yet"
+msgstr "暂无请求"
+
+#: src/ui/window.rs:361
+msgid "Live"
+msgstr "Live"
+
+#. TRANSLATORS: shown when several sessions are active at once.
+#: src/ui/window.rs:364
+#, rust-format
+msgid "Live · {n}"
+msgstr "Live · {n}"
+
+#: src/ui/window.rs:373
+msgid "Active in the last 3 minutes:"
+msgstr "最近 3 分钟内活跃："
+
+#: src/ui/window.rs:388
+#, rust-format
+msgid "{model} has no price, so {n} request counts as $0"
+msgid_plural "{model} has no price, so {n} requests count as $0"
+msgstr[0] "{model} 未定价，{n} 次请求按 $0 计"
+
+#: src/ui/window.rs:394
+#, rust-format
+msgid "{count} models have no price, so {n} request counts as $0"
+msgid_plural "{count} models have no price, so {n} requests count as $0"
+msgstr[0] "{count} 个模型未定价，{n} 次请求按 $0 计"
+
+#: src/ui/window.rs:412
+msgid ""
+"Watches your AI coding agents: what their work is worth at API prices, how "
+"fast they answer, and where the tokens go. Reads local logs from Claude "
+"Code, Codex, Antigravity, Grok and Pi. Nothing leaves your computer except "
+"price list downloads and, if you turn them on, limit checks with the agents' "
+"own providers."
+msgstr ""
+"查看 AI 编程 Agent 的使用情况：等效 API 价值、响应速度与 Token 去向。读取 "
+"Claude Code、Codex、Antigravity、Grok 和 Pi 的本地日志。除下载价格表，以及启"
+"用后向各服务商查询用量限额外，不会有数据离开本机。"
+
+#. TRANSLATORS: put your name here, like "Ada Lovelace" or "Ada Lovelace https://example.org".
+#: src/ui/window.rs:419
+msgid "translator-credits"
+msgstr ""
+
+#: src/ui/window.rs:428
+msgid "Navigation"
+msgstr "导航"
+
+#: src/ui/window.rs:434
+msgid "Previous day"
+msgstr "前一天"
+
+#: src/ui/window.rs:435
+msgid "Next day"
+msgstr "后一天"
+
+#: src/ui/window.rs:436
+msgid "Back to today"
+msgstr "回到今日"
+
+#: src/ui/window.rs:437
+msgid "Search sessions"
+msgstr "搜索会话"
+
+#: src/ui/window.rs:442
+msgid "General"
+msgstr "常规"
+
+#: src/ui/window.rs:444
+msgid "Rescan logs"
+msgstr "重新扫描日志"
+
+#: src/ui/window.rs:446
+msgid "Keyboard shortcuts"
+msgstr "键盘快捷键"
+
+#: src/ui/window.rs:447
+msgid "Close window"
+msgstr "关闭窗口"
+
+#: src/ui/window.rs:448
+msgid "Quit"
+msgstr "退出"

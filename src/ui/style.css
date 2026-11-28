@@ -233,3 +233,19 @@ button.insight {
 button.insight:hover {
   background-color: alpha(currentColor, 0.07);
 }
+
+.info-icon {
+  opacity: 0.42;
+}
+
+.info-icon:hover {
+  opacity: 0.85;
+}
+
+.info-btn {
+  opacity: 0.55;
+}
+
+.info-btn:hover {
+  opacity: 0.95;
+}

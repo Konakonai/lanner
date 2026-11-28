@@ -184,6 +184,20 @@ pub struct QuotaWindow {
     pub observed_at: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub plan: Option<String>,
+    /// Fetched from the provider just now rather than read from a log.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub online: bool,
+}
+
+/// Names a limit window by its length: "5-hour", "Weekly", "30-day".
+pub fn window_label(minutes: u32) -> String {
+    match minutes {
+        300 => "5-hour".to_string(),
+        10080 => "Weekly".to_string(),
+        m if m % 1440 == 0 && m > 0 => format!("{}-day", m / 1440),
+        m if m % 60 == 0 && m > 0 => format!("{}-hour", m / 60),
+        m => format!("{m}-minute"),
+    }
 }
 
 /// Everything extracted from one source file.

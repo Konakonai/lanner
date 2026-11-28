@@ -4,7 +4,43 @@ use std::collections::{HashMap, HashSet};
 
 use adw::prelude::*;
 
+use crate::i18n::tr;
 use crate::model::Agent;
+
+/// Explains the dollar figures wherever they headline a page.
+pub fn api_value_tip() -> &'static str {
+    tr("Cost at provider API prices. On a flat-rate plan, read this as usage value rather than a bill.")
+}
+
+/// `info-outline-symbolic` ships with GTK 4.20+; fall back on GTK 4.18.
+fn info_icon_name() -> &'static str {
+    let has_outline = gtk::gdk::Display::default().is_some_and(|d| gtk::IconTheme::for_display(&d).has_icon("info-outline-symbolic"));
+    if has_outline { "info-outline-symbolic" } else { "dialog-information-symbolic" }
+}
+
+/// Subtle circular info icon with a hover tooltip.
+pub fn info_icon(tip: &str) -> gtk::Image {
+    let icon = gtk::Image::builder().icon_name(info_icon_name()).pixel_size(14).tooltip_text(tip).valign(gtk::Align::Center).build();
+    icon.add_css_class("info-icon");
+    icon
+}
+
+/// Subtle circular info button that opens a small popover for multi-sentence notes.
+pub fn info_button(body: &str) -> gtk::MenuButton {
+    let text = label(body, &["stat-detail"]);
+    text.set_wrap(true);
+    text.set_max_width_chars(38);
+    text.set_margin_top(6);
+    text.set_margin_bottom(6);
+    text.set_margin_start(8);
+    text.set_margin_end(8);
+    let pop = gtk::Popover::builder().child(&text).build();
+    let btn = gtk::MenuButton::builder().icon_name(info_icon_name()).popover(&pop).valign(gtk::Align::Center).build();
+    btn.add_css_class("flat");
+    btn.add_css_class("circular");
+    btn.add_css_class("info-btn");
+    btn
+}
 
 pub fn label(text: &str, classes: &[&str]) -> gtk::Label {
     let l = gtk::Label::new(Some(text));
@@ -123,9 +159,24 @@ impl Stat {
 }
 
 pub fn stat(caption: &str) -> Stat {
+    stat_inner(caption, None)
+}
+
+pub fn stat_with_info(caption: &str, tip: &str) -> Stat {
+    stat_inner(caption, Some(tip))
+}
+
+fn stat_inner(caption: &str, tip: Option<&str>) -> Stat {
     let root = vbox(3);
     root.set_hexpand(true);
-    root.append(&label(caption, &["eyebrow"]));
+    if let Some(tip) = tip {
+        let head = hbox(5);
+        head.append(&label(caption, &["eyebrow"]));
+        head.append(&info_icon(tip));
+        root.append(&head);
+    } else {
+        root.append(&label(caption, &["eyebrow"]));
+    }
     let line = hbox(5);
     let value = label("—", &["stat-value"]);
     value.set_valign(gtk::Align::Baseline);

@@ -7,6 +7,7 @@
 use gtk::prelude::*;
 use gtk::{cairo, gdk, pango};
 
+use crate::i18n::tr;
 use crate::model::Agent;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -65,7 +66,9 @@ pub fn token_inks(ink: &Ink) -> [(Rgb, f64); 4] {
     [(ink.accent, 0.28), (ink.accent, 0.58), (ink.accent, 0.95), (output_color(), 0.95)]
 }
 
-pub const TOKEN_NAMES: [&str; 4] = ["Cache read", "Cache write", "New input", "Output"];
+pub fn token_names() -> [&'static str; 4] {
+    [tr("Cache read"), tr("Cache write"), tr("New input"), tr("Output")]
+}
 
 /// Colors read from the widget's computed style.
 #[derive(Clone, Copy)]

@@ -7,6 +7,8 @@ use chrono::{Datelike, NaiveDate};
 use gtk::prelude::*;
 
 use super::Slot;
+use crate::format;
+use crate::i18n::{tr, trc};
 use crate::ui::theme::{self, Align, Ink};
 
 pub struct Day {
@@ -81,7 +83,7 @@ impl Heatmap {
                 let hover = ptr.get().and_then(|(x, y)| index(&d, w, x, y));
 
                 ink.fg.set(cr, 0.5);
-                for (row, name) in [(0, "Mon"), (2, "Wed"), (4, "Fri")] {
+                for (row, name) in [(0, trc("short weekday", "Mon")), (2, trc("short weekday", "Wed")), (4, trc("short weekday", "Fri"))] {
                     t.draw(cr, name, 0.0, TOP + row as f64 * (c + GAP) + c / 2.0, Align::Start, None);
                 }
                 let mut last_label = f64::MIN;
@@ -94,7 +96,7 @@ impl Heatmap {
                         let m = day.date.month();
                         if prev_month.is_some_and(|p| p != m) && x > last_label + 28.0 {
                             ink.fg.set(cr, 0.55);
-                            t.draw(cr, &day.date.format("%b").to_string(), x, TOP / 2.0 - 1.0, Align::Start, None);
+                            t.draw(cr, &format::date(day.date, "%b"), x, TOP / 2.0 - 1.0, Align::Start, None);
                             last_label = x;
                         }
                         prev_month = Some(m);
@@ -122,9 +124,11 @@ impl Heatmap {
                 let ly = TOP + 7.0 * (c + GAP) + BOTTOM / 2.0 + 2.0;
                 let s = 10.0;
                 let grid_right = LEFT + weeks(&d) as f64 * (c + GAP) - GAP;
-                let mut x = grid_right - 5.0 * (s + 3.0) - t.width("More") - 3.0;
+                // TRANSLATORS: the two ends of the heatmap's color scale.
+                let (less, more) = (tr("Less"), tr("More"));
+                let mut x = grid_right - 5.0 * (s + 3.0) - t.width(more) - 3.0;
                 ink.fg.set(cr, 0.5);
-                t.draw(cr, "Less", x - 6.0, ly, Align::End, None);
+                t.draw(cr, less, x - 6.0, ly, Align::End, None);
                 for (lv, alpha) in ALPHAS.iter().enumerate() {
                     if lv == 0 {
                         ink.fg.set(cr, 0.07);
@@ -136,7 +140,7 @@ impl Heatmap {
                     x += s + 3.0;
                 }
                 ink.fg.set(cr, 0.5);
-                t.draw(cr, "More", x + 3.0, ly, Align::Start, None);
+                t.draw(cr, more, x + 3.0, ly, Align::Start, None);
             });
         }
         {

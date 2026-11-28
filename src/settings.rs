@@ -10,6 +10,10 @@ use crate::model::Agent;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
+    /// Interface language override: `"en"` for English, a catalog code such as
+    /// `"zh_CN"`, or `None` to follow the system locale.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
     /// Ask Anthropic and OpenAI how much of the Claude and Codex plan limits
     /// is used, with the sign-ins those agents saved.
     #[serde(default)]

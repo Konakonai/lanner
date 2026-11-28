@@ -1,14 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-11-28)
 
 - "Spend" is now "API value": what the tokens would cost at API prices. On a subscription that is
   the value of your usage, not a bill, and the app says so.
 - History: the summary always shows API value, tokens, requests and active days; the switch between
-  them now only changes the chart, and sits on it.
-- Plans: Lanner detects Claude Code and Codex plans and suggests list prices for the plans of every
-  agent. Set what you pay in the new Preferences dialog (Ctrl+,). History and `lanner report`
-  compare the plans' price with the API value of the work done on them.
+  them now only changes the chart, and sits on it. "Highest-value session" is now "Busiest session"
+  (ranked by request count).
+- Plans: Lanner detects Claude Code and Codex plans and suggests current US list prices for Claude
+  (Pro, Max, Ultra, Team), Codex (Go, Plus, Pro 100/200/500, Business), Antigravity (Google AI
+  Plus/Pro/Ultra) and Grok (The X Subscription). Set what you pay in the new Preferences dialog
+  (Ctrl+,). History and `lanner report` compare the plans' price with the API value of the work
+  done on them.
 - Rate limits show how old they are. Codex's logged limits can be days behind, so they are marked
   once they are over an hour old.
 - New, off by default: check Claude and Codex limits online with the sign-ins the agents saved,
@@ -18,9 +21,9 @@
   limits need the `claude` command.
 - A limit window with nothing used says so, instead of counting down to a reset that each check
   pushes back.
-- Simplified Chinese translation. Token counts use 万 and 亿, durations are localized, and technical
-  units like tok/s stay as developers write them. Translations are compiled into the binary from
-  `po/`.
+- Simplified Chinese translation and live language switcher in Preferences. Token counts use 万 and
+  亿, durations are localized, and technical units like tok/s stay as developers write them.
+  Translations are compiled into the binary from `po/`.
 - `lanner status` quotas include `observed_at`, `online` and `plan`.
 
 ## 0.1.0 (2026-11-27)

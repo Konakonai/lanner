@@ -102,6 +102,44 @@ impl Ctx {
         let _ = self.limits.send(ToLimits::Enable(on));
     }
 
+    pub fn set_language(self: &Rc<Self>, lang: Option<String>) {
+        if self.settings.borrow().language == lang {
+            return;
+        }
+        crate::i18n::set(lang.as_deref());
+        self.settings.borrow_mut().language = lang;
+        self.save_settings();
+        let c = self.clone();
+        glib::idle_add_local_once(move || c.rebuild_window());
+    }
+
+    /// Rebuilds the window after an interface language change, keeping the
+    /// active page, selected day and Preferences dialog open.
+    fn rebuild_window(self: &Rc<Self>) {
+        let Some(old) = self.window() else { return };
+        let Some(app) = old.win.application().and_then(|a| a.downcast::<adw::Application>().ok()) else { return };
+        let page = old.stack.visible_child_name();
+        let day = old.today.day();
+        let (w, h) = (old.win.width(), old.win.height());
+        if let Some(p) = self.prefs.borrow().upgrade() {
+            p.close();
+        }
+        *self.prefs.borrow_mut() = Weak::new();
+        let new_win = window::Window::new(&app, self);
+        if w > 0 && h > 0 {
+            new_win.win.set_default_size(w, h);
+        }
+        new_win.today.set_day(day);
+        if let Some(p) = page {
+            new_win.stack.set_visible_child_name(&p);
+        }
+        *self.nav.borrow_mut() = Some(new_win.clone());
+        new_win.refresh(self);
+        new_win.win.present();
+        old.win.destroy();
+        preferences::present(self);
+    }
+
     pub fn save_settings(&self) {
         if let Err(e) = self.settings.borrow().save(&self.config_dir) {
             self.toast(&fill(tr("Could not save settings: {error}"), &[("error", &e)]));
@@ -150,7 +188,8 @@ impl Ctx {
 }
 
 pub fn run(paths: Paths, catalog: Catalog) -> std::process::ExitCode {
-    crate::i18n::init();
+    let settings = Settings::load(&paths.config);
+    crate::i18n::init(settings.language.as_deref());
     // Single instance: launching again raises the existing window instead of
     // starting a second log scanner.
     let app = adw::Application::builder().application_id(APP_ID).build();

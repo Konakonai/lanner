@@ -16,6 +16,9 @@ use crate::settings::PlanChoice;
 
 pub struct Preferences {
     dialog: adw::PreferencesDialog,
+    language: adw::ComboRow,
+    lang_codes: Vec<Option<&'static str>>,
+    lang_loading: Cell<bool>,
     online: adw::SwitchRow,
     check: gtk::Button,
     status: Vec<(Agent, adw::ActionRow)>,
@@ -113,13 +116,36 @@ fn build(ctx: &Rc<Ctx>) -> Preferences {
     group.add(&summary);
     page.add(&group);
 
-    let p = Preferences { dialog, online, check, status, plans, summary };
+    let general = adw::PreferencesGroup::builder().title(tr("General")).build();
+    let mut lang_codes = vec![None];
+    let mut lang_labels = vec![tr("System default")];
+    for (code, name) in crate::i18n::available() {
+        lang_codes.push(Some(code));
+        lang_labels.push(name);
+    }
+    let language = adw::ComboRow::builder().title(tr("Language")).model(&gtk::StringList::new(&lang_labels)).build();
+    general.add(&language);
+    page.add(&general);
+
+    let p = Preferences { dialog, language, lang_codes, lang_loading: Cell::new(false), online, check, status, plans, summary };
     p.connect(ctx);
     p
 }
 
 impl Preferences {
+    pub fn close(&self) {
+        self.dialog.force_close();
+    }
+
     fn connect(&self, ctx: &Rc<Ctx>) {
+        let c = Rc::downgrade(ctx);
+        self.language.connect_selected_notify(move |_| {
+            if let Some(c) = c.upgrade()
+                && let Some(p) = c.prefs.borrow().upgrade()
+            {
+                p.language_changed(&c);
+            }
+        });
         let c = Rc::downgrade(ctx);
         self.online.connect_active_notify(move |row| {
             if let Some(c) = c.upgrade() {
@@ -156,6 +182,12 @@ impl Preferences {
 
     /// Fills the rows in from settings and detection.
     fn load(&self, ctx: &Ctx) {
+        self.lang_loading.set(true);
+        let saved_lang = ctx.settings.borrow().language.clone();
+        let lang_idx = self.lang_codes.iter().position(|c| *c == saved_lang.as_deref()).unwrap_or(0);
+        self.language.set_selected(lang_idx as u32);
+        self.lang_loading.set(false);
+
         self.online.set_active(ctx.settings.borrow().online_limits);
         let detected = ctx.detected();
         for row in &self.plans {
@@ -171,7 +203,7 @@ impl Preferences {
             row.combo.set_model(Some(&gtk::StringList::new(&refs)));
             let settings = ctx.settings.borrow();
             let (id, usd) = match settings.plan(row.agent) {
-                Some(c) => (c.plan.as_str(), c.usd_per_month),
+                Some(c) => (plans::canonical_id(row.agent, c.plan.as_str()), c.usd_per_month),
                 None => ("auto", 0.0),
             };
             let idx = row.ids.iter().position(|x| *x == id).unwrap_or(0);
@@ -180,6 +212,14 @@ impl Preferences {
             row.loading.set(false);
             self.describe(ctx, row);
         }
+    }
+
+    fn language_changed(&self, ctx: &Rc<Ctx>) {
+        if self.lang_loading.get() {
+            return;
+        }
+        let code = self.lang_codes.get(self.language.selected() as usize).copied().flatten().map(str::to_string);
+        ctx.set_language(code);
     }
 
     fn plan_changed(&self, ctx: &Ctx, i: usize, price_only: bool) {

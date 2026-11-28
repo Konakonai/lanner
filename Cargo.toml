@@ -1,6 +1,6 @@
 [package]
 name = "lanner"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Token usage, API value, speed and limits for local AI coding agents"
 license = "GPL-3.0-or-later"

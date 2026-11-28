@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lanner\n"
 "Report-Msgid-Bugs-To: https://github.com/Konakonai/lanner/issues\n"
-"POT-Creation-Date: 2026-11-28 11:23+0800\n"
+"POT-Creation-Date: 2026-11-28 11:54+0800\n"
 "PO-Revision-Date: 2026-11-28 13:00+0800\n"
 "Language-Team: Chinese (simplified)\n"
 "Language: zh_CN\n"
@@ -301,13 +301,13 @@ msgid "The check failed: {error}"
 msgstr "查询失败：{error}"
 
 #. TRANSLATORS: a plan and its price, like "Claude Pro ($20.00 a month)".
-#: src/plans.rs:171
+#: src/plans.rs:199
 #, rust-format
 msgid "{agent} {plan} ({amount} a month)"
 msgstr "{agent} {plan}（{amount}/月）"
 
 #. TRANSLATORS: what separates the items of a list.
-#: src/plans.rs:178
+#: src/plans.rs:206
 msgid ", "
 msgstr "、"
 
@@ -618,29 +618,29 @@ msgid "{speed} tok/s median over {n} request"
 msgid_plural "{speed} tok/s median over {n} requests"
 msgstr[0] "中位速度 {speed} tok/s（{n} 次请求）"
 
-#: src/ui/mod.rs:107
+#: src/ui/mod.rs:142
 #, rust-format
 msgid "Could not save settings: {error}"
 msgstr "无法保存设置：{error}"
 
-#: src/ui/mod.rs:319
+#: src/ui/mod.rs:355
 msgid "Reading agent logs…"
 msgstr "正在读取 Agent 日志…"
 
-#: src/ui/mod.rs:326 src/ui/mod.rs:380
+#: src/ui/mod.rs:362 src/ui/mod.rs:416
 msgid "Updating prices…"
 msgstr "正在更新价格…"
 
-#: src/ui/mod.rs:329 src/ui/mod.rs:386
+#: src/ui/mod.rs:365 src/ui/mod.rs:422
 #, rust-format
 msgid "Could not update prices: {error}"
 msgstr "价格更新失败：{error}"
 
-#: src/ui/mod.rs:374
+#: src/ui/mod.rs:410
 msgid "Rescanning…"
 msgstr "正在重新扫描…"
 
-#: src/ui/mod.rs:384
+#: src/ui/mod.rs:420
 #, rust-format
 msgid "Prices updated · {n} models"
 msgstr "价格已更新 · {n} 个模型"
@@ -712,19 +712,19 @@ msgstr[0] "{n} 个会话 · 最近使用：{time}"
 msgid "No requests in this range"
 msgstr "该时段无请求"
 
-#: src/ui/preferences.rs:66 src/ui/window.rs:81 src/ui/window.rs:445
+#: src/ui/preferences.rs:69 src/ui/window.rs:81 src/ui/window.rs:445
 msgid "Preferences"
 msgstr "设置"
 
-#: src/ui/preferences.rs:71
+#: src/ui/preferences.rs:74
 msgid "Plan Limits"
 msgstr "用量限额"
 
-#: src/ui/preferences.rs:73
+#: src/ui/preferences.rs:76
 msgid "Check Now"
 msgstr "立即查询"
 
-#: src/ui/preferences.rs:78
+#: src/ui/preferences.rs:81
 msgid ""
 "Queries Anthropic and OpenAI directly so limits include other devices. Reads "
 "local claude and codex CLI sign-ins only — never stored, renewed, or sent "
@@ -734,113 +734,125 @@ msgstr ""
 "直接向 Anthropic 和 OpenAI 查询限额，涵盖其他设备的用量。仅读取本地 claude / "
 "codex CLI 凭据，绝不保存、续期或外发；Claude 桌面端的内置凭据无法读取。"
 
-#: src/ui/preferences.rs:81
+#: src/ui/preferences.rs:84
 msgid "Check limits online"
 msgstr "在线查询用量限额"
 
-#: src/ui/preferences.rs:81
+#: src/ui/preferences.rs:84
 msgid "Every 5 minutes using local CLI sign-in"
 msgstr "每 5 分钟通过本地 CLI 凭据查询"
 
-#: src/ui/preferences.rs:93
+#: src/ui/preferences.rs:96
 msgid "Compare your subscription cost with API value."
 msgstr "将订阅费用与等效 API 价值对比。"
 
-#: src/ui/preferences.rs:93
+#: src/ui/preferences.rs:96
 msgid "Plans"
 msgstr "订阅方案"
 
-#: src/ui/preferences.rs:105
+#: src/ui/preferences.rs:108
 msgid "Price per month"
 msgstr "月费"
 
-#: src/ui/preferences.rs:106
+#: src/ui/preferences.rs:109
 msgid "US dollars"
 msgstr "美元"
 
-#: src/ui/preferences.rs:111
+#: src/ui/preferences.rs:114
 msgid "Last 30 days"
 msgstr "近 30 天"
 
-#: src/ui/preferences.rs:165
+#: src/ui/preferences.rs:119 src/ui/window.rs:442
+msgid "General"
+msgstr "常规"
+
+#: src/ui/preferences.rs:121
+msgid "System default"
+msgstr "跟随系统"
+
+#: src/ui/preferences.rs:126
+msgid "Language"
+msgstr "语言"
+
+#: src/ui/preferences.rs:193
 #, rust-format
 msgid "Detected: {plan}"
 msgstr "自动识别：{plan}"
 
-#: src/ui/preferences.rs:166
+#: src/ui/preferences.rs:194
 msgid "Not set"
 msgstr "未设置"
 
-#: src/ui/preferences.rs:169
+#: src/ui/preferences.rs:197
 msgid "Other plan"
 msgstr "其他方案"
 
-#: src/ui/preferences.rs:169
+#: src/ui/preferences.rs:197
 msgid "Pay per token"
 msgstr "按量付费"
 
-#: src/ui/preferences.rs:232
+#: src/ui/preferences.rs:268
 #, rust-format
 msgid "From {app}'s settings · {amount} a month at list price"
 msgstr "来自 {app} 设置 · 标价 {amount}/月"
 
-#: src/ui/preferences.rs:234
+#: src/ui/preferences.rs:270
 #, rust-format
 msgid "From {app}'s settings (no list price — pick Other plan to set one)"
 msgstr "来自 {app} 设置（无公开标价，可选“其他方案”填写）"
 
-#: src/ui/preferences.rs:236
+#: src/ui/preferences.rs:272
 msgid "Excluded from plan comparison"
 msgstr "不参与订阅对比"
 
-#: src/ui/preferences.rs:237
+#: src/ui/preferences.rs:273
 msgid "Billed at API prices"
 msgstr "按 API 单价计费"
 
-#: src/ui/preferences.rs:255 src/ui/today.rs:412 src/ui/today.rs:420
+#: src/ui/preferences.rs:291 src/ui/today.rs:412 src/ui/today.rs:420
 msgid "Checking…"
 msgstr "正在查询…"
 
-#: src/ui/preferences.rs:262 src/ui/today.rs:453
+#: src/ui/preferences.rs:298 src/ui/today.rs:453
 #, rust-format
 msgid "{name} plan"
 msgstr "{name} 订阅"
 
 #. TRANSLATORS: when a limit was last checked online, like "checked 2 min ago".
-#: src/ui/preferences.rs:263 src/ui/today.rs:458
+#: src/ui/preferences.rs:299 src/ui/today.rs:458
 #, rust-format
 msgid "checked {time}"
 msgstr "在线查询：{time}"
 
-#: src/ui/preferences.rs:265 src/ui/today.rs:409
+#: src/ui/preferences.rs:301 src/ui/today.rs:409
 #, rust-format
 msgid "Checked {time}"
 msgstr "在线查询：{time}"
 
-#: src/ui/preferences.rs:269
+#: src/ui/preferences.rs:305
 msgid "Not signed in with a ChatGPT account"
 msgstr "未登录 ChatGPT 账号"
 
-#: src/ui/preferences.rs:270
+#: src/ui/preferences.rs:306
 msgid "Not signed in with a Claude account"
 msgstr "未登录 Claude 账号"
 
-#: src/ui/preferences.rs:273
+#: src/ui/preferences.rs:309
 msgid "Not checked yet"
 msgstr "尚未查询"
 
-#: src/ui/preferences.rs:285
+#: src/ui/preferences.rs:321
 #, rust-format
 msgid ""
 "Plans cost {plans}; the work done on them is worth {value} at API prices "
 "({times})"
 msgstr "订阅费 {plans}，等效 API 价值 {value}（{times}）"
 
-#: src/ui/preferences.rs:288
+#: src/ui/preferences.rs:324
 msgid "Only pay-per-token agents: the API value is the bill"
 msgstr "均为按量付费，等效 API 价值即实际账单"
 
-#: src/ui/preferences.rs:289
+#: src/ui/preferences.rs:325
 msgid "Pick a plan above to compare its price with the API value"
 msgstr "在上方选择订阅方案后，即可与等效 API 价值对比"
 
@@ -1422,10 +1434,6 @@ msgstr "回到今日"
 #: src/ui/window.rs:437
 msgid "Search sessions"
 msgstr "搜索会话"
-
-#: src/ui/window.rs:442
-msgid "General"
-msgstr "常规"
 
 #: src/ui/window.rs:444
 msgid "Rescan logs"

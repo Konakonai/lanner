@@ -42,7 +42,7 @@ by project and by request. It updates live while the agents work.
   gaps, including the 5-minute and one-hour cache write rates. Models without a price can be
   mapped to one that has a price, or given a price of their own.
 - **Terminal**: `lanner report` and `lanner status` print the same numbers, as text or JSON.
-- **Languages**: English and Simplified Chinese. See [Translating](#translating) to add yours.
+- **Languages**: English and Simplified Chinese, switchable in Preferences. See [Translating](#translating) to add yours.
 
 ## API value
 

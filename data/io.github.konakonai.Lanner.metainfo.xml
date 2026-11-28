@@ -43,19 +43,19 @@
 
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/today.png</image>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.2.0/data/screenshots/today.png</image>
       <caption>Today's cost, requests and sessions</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/history.png</image>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.2.0/data/screenshots/history.png</image>
       <caption>Usage over time, by agent</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/models.png</image>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.2.0/data/screenshots/models.png</image>
       <caption>Speed and cost of each model</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.1.0/data/screenshots/session.png</image>
+      <image>https://raw.githubusercontent.com/Konakonai/lanner/v0.2.0/data/screenshots/session.png</image>
       <caption>One session, request by request</caption>
     </screenshot>
   </screenshots>
@@ -77,6 +77,11 @@
   </supports>
 
   <releases>
+    <release version="0.2.0" date="2026-11-28">
+      <description>
+        <p>Subscription plan comparison, optional online limit checks for Claude and Codex, Simplified Chinese translation with an in-app language switcher, and UI polish.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-27">
       <description>
         <p>First release.</p>

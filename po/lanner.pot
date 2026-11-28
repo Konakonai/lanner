@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: lanner\n"
 "Report-Msgid-Bugs-To: https://github.com/Konakonai/lanner/issues\n"
-"POT-Creation-Date: 2026-11-28 11:23+0800\n"
+"POT-Creation-Date: 2026-11-28 11:54+0800\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -303,13 +303,13 @@ msgid "The check failed: {error}"
 msgstr ""
 
 #. TRANSLATORS: a plan and its price, like "Claude Pro ($20.00 a month)".
-#: src/plans.rs:171
+#: src/plans.rs:199
 #, rust-format
 msgid "{agent} {plan} ({amount} a month)"
 msgstr ""
 
 #. TRANSLATORS: what separates the items of a list.
-#: src/plans.rs:178
+#: src/plans.rs:206
 msgid ", "
 msgstr ""
 
@@ -621,29 +621,29 @@ msgid_plural "{speed} tok/s median over {n} requests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/mod.rs:107
+#: src/ui/mod.rs:142
 #, rust-format
 msgid "Could not save settings: {error}"
 msgstr ""
 
-#: src/ui/mod.rs:319
+#: src/ui/mod.rs:355
 msgid "Reading agent logs…"
 msgstr ""
 
-#: src/ui/mod.rs:326 src/ui/mod.rs:380
+#: src/ui/mod.rs:362 src/ui/mod.rs:416
 msgid "Updating prices…"
 msgstr ""
 
-#: src/ui/mod.rs:329 src/ui/mod.rs:386
+#: src/ui/mod.rs:365 src/ui/mod.rs:422
 #, rust-format
 msgid "Could not update prices: {error}"
 msgstr ""
 
-#: src/ui/mod.rs:374
+#: src/ui/mod.rs:410
 msgid "Rescanning…"
 msgstr ""
 
-#: src/ui/mod.rs:384
+#: src/ui/mod.rs:420
 #, rust-format
 msgid "Prices updated · {n} models"
 msgstr ""
@@ -716,19 +716,19 @@ msgstr[1] ""
 msgid "No requests in this range"
 msgstr ""
 
-#: src/ui/preferences.rs:66 src/ui/window.rs:81 src/ui/window.rs:445
+#: src/ui/preferences.rs:69 src/ui/window.rs:81 src/ui/window.rs:445
 msgid "Preferences"
 msgstr ""
 
-#: src/ui/preferences.rs:71
+#: src/ui/preferences.rs:74
 msgid "Plan Limits"
 msgstr ""
 
-#: src/ui/preferences.rs:73
+#: src/ui/preferences.rs:76
 msgid "Check Now"
 msgstr ""
 
-#: src/ui/preferences.rs:78
+#: src/ui/preferences.rs:81
 msgid ""
 "Queries Anthropic and OpenAI directly so limits include other devices. Reads "
 "local claude and codex CLI sign-ins only — never stored, renewed, or sent "
@@ -736,113 +736,125 @@ msgid ""
 "read."
 msgstr ""
 
-#: src/ui/preferences.rs:81
+#: src/ui/preferences.rs:84
 msgid "Check limits online"
 msgstr ""
 
-#: src/ui/preferences.rs:81
+#: src/ui/preferences.rs:84
 msgid "Every 5 minutes using local CLI sign-in"
 msgstr ""
 
-#: src/ui/preferences.rs:93
+#: src/ui/preferences.rs:96
 msgid "Compare your subscription cost with API value."
 msgstr ""
 
-#: src/ui/preferences.rs:93
+#: src/ui/preferences.rs:96
 msgid "Plans"
 msgstr ""
 
-#: src/ui/preferences.rs:105
+#: src/ui/preferences.rs:108
 msgid "Price per month"
 msgstr ""
 
-#: src/ui/preferences.rs:106
+#: src/ui/preferences.rs:109
 msgid "US dollars"
 msgstr ""
 
-#: src/ui/preferences.rs:111
+#: src/ui/preferences.rs:114
 msgid "Last 30 days"
 msgstr ""
 
-#: src/ui/preferences.rs:165
+#: src/ui/preferences.rs:119 src/ui/window.rs:442
+msgid "General"
+msgstr ""
+
+#: src/ui/preferences.rs:121
+msgid "System default"
+msgstr ""
+
+#: src/ui/preferences.rs:126
+msgid "Language"
+msgstr ""
+
+#: src/ui/preferences.rs:193
 #, rust-format
 msgid "Detected: {plan}"
 msgstr ""
 
-#: src/ui/preferences.rs:166
+#: src/ui/preferences.rs:194
 msgid "Not set"
 msgstr ""
 
-#: src/ui/preferences.rs:169
+#: src/ui/preferences.rs:197
 msgid "Other plan"
 msgstr ""
 
-#: src/ui/preferences.rs:169
+#: src/ui/preferences.rs:197
 msgid "Pay per token"
 msgstr ""
 
-#: src/ui/preferences.rs:232
+#: src/ui/preferences.rs:268
 #, rust-format
 msgid "From {app}'s settings · {amount} a month at list price"
 msgstr ""
 
-#: src/ui/preferences.rs:234
+#: src/ui/preferences.rs:270
 #, rust-format
 msgid "From {app}'s settings (no list price — pick Other plan to set one)"
 msgstr ""
 
-#: src/ui/preferences.rs:236
+#: src/ui/preferences.rs:272
 msgid "Excluded from plan comparison"
 msgstr ""
 
-#: src/ui/preferences.rs:237
+#: src/ui/preferences.rs:273
 msgid "Billed at API prices"
 msgstr ""
 
-#: src/ui/preferences.rs:255 src/ui/today.rs:412 src/ui/today.rs:420
+#: src/ui/preferences.rs:291 src/ui/today.rs:412 src/ui/today.rs:420
 msgid "Checking…"
 msgstr ""
 
-#: src/ui/preferences.rs:262 src/ui/today.rs:453
+#: src/ui/preferences.rs:298 src/ui/today.rs:453
 #, rust-format
 msgid "{name} plan"
 msgstr ""
 
 #. TRANSLATORS: when a limit was last checked online, like "checked 2 min ago".
-#: src/ui/preferences.rs:263 src/ui/today.rs:458
+#: src/ui/preferences.rs:299 src/ui/today.rs:458
 #, rust-format
 msgid "checked {time}"
 msgstr ""
 
-#: src/ui/preferences.rs:265 src/ui/today.rs:409
+#: src/ui/preferences.rs:301 src/ui/today.rs:409
 #, rust-format
 msgid "Checked {time}"
 msgstr ""
 
-#: src/ui/preferences.rs:269
+#: src/ui/preferences.rs:305
 msgid "Not signed in with a ChatGPT account"
 msgstr ""
 
-#: src/ui/preferences.rs:270
+#: src/ui/preferences.rs:306
 msgid "Not signed in with a Claude account"
 msgstr ""
 
-#: src/ui/preferences.rs:273
+#: src/ui/preferences.rs:309
 msgid "Not checked yet"
 msgstr ""
 
-#: src/ui/preferences.rs:285
+#: src/ui/preferences.rs:321
 #, rust-format
 msgid ""
 "Plans cost {plans}; the work done on them is worth {value} at API prices "
 "({times})"
 msgstr ""
 
-#: src/ui/preferences.rs:288
+#: src/ui/preferences.rs:324
 msgid "Only pay-per-token agents: the API value is the bill"
 msgstr ""
 
-#: src/ui/preferences.rs:289
+#: src/ui/preferences.rs:325
 msgid "Pick a plan above to compare its price with the API value"
 msgstr ""
 
@@ -1431,10 +1443,6 @@ msgstr ""
 
 #: src/ui/window.rs:437
 msgid "Search sessions"
-msgstr ""
-
-#: src/ui/window.rs:442
-msgid "General"
 msgstr ""
 
 #: src/ui/window.rs:444

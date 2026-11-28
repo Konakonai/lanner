@@ -28,20 +28,31 @@ const fn p(id: &'static str, name: &'static str, usd: f64) -> Preset {
     Preset { id, name, usd }
 }
 
-const CLAUDE: &[Preset] = &[p("pro", "Pro", 20.0), p("max-5x", "Max 5x", 100.0), p("max-20x", "Max 20x", 200.0)];
-// ChatGPT Pro has sold at $100 (5x Plus usage) and $200 (20x) since April 2026.
+const CLAUDE: &[Preset] = &[
+    p("pro", "Pro", 20.0),
+    p("max", "Max", 100.0),
+    p("ultra", "Ultra", 200.0),
+    p("team", "Team", 25.0),
+    p("team-premium", "Team Premium", 125.0),
+];
 const CODEX: &[Preset] = &[
     p("go", "Go", 8.0),
     p("plus", "Plus", 20.0),
-    p("pro-5x", "Pro 5x", 100.0),
-    p("pro-20x", "Pro 20x", 200.0),
+    p("pro-100", "Pro 100", 100.0),
+    p("pro-200", "Pro 200", 200.0),
+    p("pro-500", "Pro 500", 500.0),
     p("business", "Business", 25.0),
+    p("business-premium", "Business Premium", 125.0),
 ];
-const ANTIGRAVITY: &[Preset] =
-    &[p("ai-pro", "Google AI Pro", 19.99), p("ai-ultra-5x", "Google AI Ultra 5x", 99.99), p("ai-ultra-20x", "Google AI Ultra 20x", 199.99)];
-// xAI moved new subscribers to other plans in October 2026; these are the
-// SuperGrok tiers Grok Build launched with.
-const GROK: &[Preset] = &[p("supergrok", "SuperGrok", 30.0), p("supergrok-heavy", "SuperGrok Heavy", 300.0)];
+const ANTIGRAVITY: &[Preset] = &[
+    p("ai-plus", "Google AI Plus", 4.99),
+    p("ai-pro", "Google AI Pro", 19.99),
+    p("ai-ultra-5x", "Google AI Ultra 5x", 99.99),
+    p("ai-ultra-20x", "Google AI Ultra 20x", 199.99),
+];
+// The X Subscription (replaced standalone SuperGrok tiers in October 2026).
+const GROK: &[Preset] =
+    &[p("plus", "X Plus", 8.0), p("premium", "X Premium", 30.0), p("super", "X Super", 100.0), p("ultra", "X Ultra", 200.0)];
 
 pub fn presets(agent: Agent) -> &'static [Preset] {
     match agent {
@@ -53,7 +64,20 @@ pub fn presets(agent: Agent) -> &'static [Preset] {
     }
 }
 
+/// Maps retired preset ids from older settings files to their current equivalents.
+pub fn canonical_id(agent: Agent, id: &str) -> &str {
+    match (agent, id) {
+        (Agent::Claude, "max-5x") => "max",
+        (Agent::Claude, "max-20x") => "ultra",
+        (Agent::Codex, "pro-5x") => "pro-100",
+        (Agent::Codex, "pro-20x") => "pro-200",
+        (Agent::Grok, "supergrok") => "premium",
+        _ => id,
+    }
+}
+
 pub fn preset(agent: Agent, id: &str) -> Option<&'static Preset> {
+    let id = canonical_id(agent, id);
     presets(agent).iter().find(|p| p.id == id)
 }
 
@@ -91,11 +115,12 @@ pub fn detect_claude(loc: &Locations) -> Option<Detected> {
         let field = |k: &str| acct.get(k).and_then(Value::as_str).unwrap_or("");
         let tier = format!("{} {}", field("userRateLimitTier"), field("organizationRateLimitTier"));
         let (preset, name) = match field("organizationType") {
-            _ if tier.contains("max_20x") => (Some("max-20x"), "Max 20x"),
-            _ if tier.contains("max_5x") => (Some("max-5x"), "Max 5x"),
-            "claude_max" => (Some("max-5x"), "Max 5x"),
+            _ if tier.contains("ultra") || tier.contains("max_20x") => (Some("ultra"), "Ultra"),
+            _ if tier.contains("max_5x") => (Some("max"), "Max"),
+            "claude_ultra" => (Some("ultra"), "Ultra"),
+            "claude_max" => (Some("max"), "Max"),
             "claude_pro" => (Some("pro"), "Pro"),
-            "claude_team" => (None, "Team"),
+            "claude_team" => (Some("team"), "Team"),
             "claude_enterprise" => (None, "Enterprise"),
             _ => continue,
         };
@@ -110,10 +135,9 @@ pub fn detect_codex(plan_type: &str) -> Option<Detected> {
         "free" | "" => return None,
         "go" => (Some("go"), "Go".to_string()),
         "plus" => (Some("plus"), "Plus".to_string()),
-        // Both Pro tiers may report plain "pro"; the dearer one was the only
-        // Pro plan for longest.
-        "pro" => (Some("pro-20x"), "Pro".to_string()),
-        "prolite" | "pro_lite" | "pro-lite" => (Some("pro-5x"), "Pro 5x".to_string()),
+        "pro" | "pro200" | "pro_200" | "pro-200" => (Some("pro-200"), "Pro 200".to_string()),
+        "prolite" | "pro_lite" | "pro-lite" | "pro100" | "pro_100" | "pro-100" => (Some("pro-100"), "Pro 100".to_string()),
+        "pro500" | "pro_500" | "pro-500" => (Some("pro-500"), "Pro 500".to_string()),
         "team" | "business" => (Some("business"), "Business".to_string()),
         other => (None, capitalize(other)),
     };
@@ -244,10 +268,11 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join(".claude.json");
         for (account, want) in [
-            (r#"{"organizationType":"claude_max","userRateLimitTier":"default_claude_max_20x"}"#, Some("max-20x")),
-            (r#"{"organizationType":"claude_max","organizationRateLimitTier":"default_claude_max_5x"}"#, Some("max-5x")),
+            (r#"{"organizationType":"claude_max","userRateLimitTier":"default_claude_max_20x"}"#, Some("ultra")),
+            (r#"{"organizationType":"claude_max","organizationRateLimitTier":"default_claude_max_5x"}"#, Some("max")),
             (r#"{"organizationType":"claude_pro"}"#, Some("pro")),
-            (r#"{"organizationType":"claude_team"}"#, None),
+            (r#"{"organizationType":"claude_team"}"#, Some("team")),
+            (r#"{"organizationType":"claude_enterprise"}"#, None),
         ] {
             std::fs::write(&file, format!(r#"{{"numStartups":3,"oauthAccount":{account}}}"#)).unwrap();
             let d = detect_claude(&locations(&dir)).expect("detected");
@@ -261,7 +286,8 @@ mod tests {
     #[test]
     fn codex_plan_types() {
         assert_eq!(detect_codex("plus").and_then(|d| d.preset), Some("plus"));
-        assert_eq!(detect_codex("prolite").map(|d| d.name), Some("Pro 5x".into()));
+        assert_eq!(detect_codex("prolite").map(|d| d.name), Some("Pro 100".into()));
+        assert_eq!(detect_codex("pro500").and_then(|d| d.preset), Some("pro-500"));
         assert!(detect_codex("free").is_none());
         assert_eq!(display_name(Agent::Codex, "edu"), "Edu");
     }
@@ -271,8 +297,9 @@ mod tests {
         let detected = detect_codex("plus").into_iter().collect::<Vec<_>>();
         let mut s = Settings::default();
         assert_eq!(billing(Agent::Codex, &s, &detected), Billing::Plan { name: "Plus".into(), usd_per_month: 20.0 });
+        // Legacy preset id still resolves cleanly.
         s.plans.insert("codex".into(), PlanChoice { plan: "pro-5x".into(), usd_per_month: 90.0 });
-        assert_eq!(billing(Agent::Codex, &s, &detected), Billing::Plan { name: "Pro 5x".into(), usd_per_month: 90.0 });
+        assert_eq!(billing(Agent::Codex, &s, &detected), Billing::Plan { name: "Pro 100".into(), usd_per_month: 90.0 });
         s.plans.insert("codex".into(), PlanChoice { plan: "api".into(), usd_per_month: 0.0 });
         assert_eq!(billing(Agent::Codex, &s, &detected), Billing::PerToken);
         assert_eq!(billing(Agent::Grok, &s, &detected), Billing::Unknown);

@@ -11,10 +11,11 @@ finish-args:
   - --socket=wayland
   - --socket=fallback-x11
   - --device=dri
-  # Needed only to fetch public model price lists from models.dev and OpenRouter.
+  # Needed to fetch public price lists and, if enabled in Preferences, check plan limits online.
   - --share=network
-  # Read-only access to local AI coding agent logs (Lanner never writes to them).
+  # Read-only access to local AI coding agent logs, plan info, and CLI sign-ins (Lanner never writes to them).
   - --filesystem=~/.claude:ro
+  - --filesystem=~/.claude.json:ro
   - --filesystem=~/.config/claude:ro
   - --filesystem=~/.config/Claude/local-agent-mode-sessions:ro
   - --filesystem=~/.codex:ro

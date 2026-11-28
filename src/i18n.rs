@@ -7,6 +7,7 @@
 
 use std::fmt::Display;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub(crate) struct Catalog {
     lang: &'static str,
@@ -23,29 +24,68 @@ struct Active {
     plural: Plural,
 }
 
-static ACTIVE: OnceLock<Option<Active>> = OnceLock::new();
+static BUILT: OnceLock<Vec<Active>> = OnceLock::new();
+/// 0 for English; otherwise 1-based index into `BUILT`.
+static CURRENT: AtomicUsize = AtomicUsize::new(0);
 
-/// Picks the translation for the user's languages. Call before building any UI.
-pub fn init() {
-    ACTIVE.get_or_init(|| {
-        let names = gtk::glib::language_names();
-        pick(names.iter().map(|s| s.as_str()))
-    });
+fn built() -> &'static [Active] {
+    BUILT.get_or_init(|| CATALOGS.iter().map(|catalog| Active { catalog, plural: Plural::parse(catalog.plural) }).collect())
 }
 
-/// The first of `names` (most wanted first, as `LANGUAGE` and `LANG` give
-/// them) that has a catalog. English is the source, so it ends the search.
-fn pick<'a>(names: impl IntoIterator<Item = &'a str>) -> Option<Active> {
+/// Picks the translation from a saved preference (`None` follows the system
+/// locale, `Some("en")` selects English, or a catalog code such as `"zh_CN"`).
+pub fn init(pref: Option<&str>) {
+    set(pref);
+}
+
+/// Switches the active translation at runtime.
+pub fn set(pref: Option<&str>) {
+    let idx = match pref {
+        Some(code) => pick_index([code]),
+        None => {
+            let names = gtk::glib::language_names();
+            pick_index(names.iter().map(|s| s.as_str()))
+        }
+    };
+    CURRENT.store(idx, Ordering::Relaxed);
+}
+
+/// Available language overrides as `(code, native_name)`.
+pub fn available() -> Vec<(&'static str, &'static str)> {
+    let mut out = vec![("en", "English")];
+    for c in CATALOGS {
+        out.push((c.lang, native_name(c.lang)));
+    }
+    out
+}
+
+fn native_name(code: &'static str) -> &'static str {
+    match code {
+        "zh_CN" => "简体中文",
+        "zh_TW" => "繁體中文",
+        "ja" => "日本語",
+        "ko" => "한국어",
+        "de" => "Deutsch",
+        "fr" => "Français",
+        "es" => "Español",
+        "pt_BR" => "Português (Brasil)",
+        "ru" => "Русский",
+        _ => code,
+    }
+}
+
+/// 1-based catalog index for the first of `names` that has a catalog, or 0 for English.
+fn pick_index<'a>(names: impl IntoIterator<Item = &'a str>) -> usize {
     for name in names {
         let base = name.split(['.', '@']).next().unwrap_or(name);
         if matches!(base, "C" | "POSIX" | "en") || base.starts_with("en_") {
-            return None;
+            return 0;
         }
-        if let Some(catalog) = CATALOGS.iter().find(|c| c.lang == base) {
-            return Some(Active { catalog, plural: Plural::parse(catalog.plural) });
+        if let Some(pos) = built().iter().position(|a| a.catalog.lang == base) {
+            return pos + 1;
         }
     }
-    None
+    0
 }
 
 /// The language of the translation in use, such as "zh_CN"; None for English.
@@ -54,7 +94,7 @@ pub fn language() -> Option<&'static str> {
 }
 
 fn active() -> Option<&'static Active> {
-    ACTIVE.get()?.as_ref()
+    CURRENT.load(Ordering::Relaxed).checked_sub(1).and_then(|i| built().get(i))
 }
 
 fn lookup(a: &Active, id: &str) -> Option<&'static [&'static str]> {
@@ -261,11 +301,11 @@ mod tests {
 
     #[test]
     fn language_choice() {
-        assert!(pick(["en_US.UTF-8", "zh_CN"]).is_none());
-        assert!(pick(["C"]).is_none());
-        let zh = pick(["zh_CN.UTF-8", "zh_CN", "zh", "C"]).expect("zh_CN catalog");
-        assert_eq!(zh.catalog.lang, "zh_CN");
-        assert!(pick(["zh_TW.UTF-8", "zh_TW", "zh", "C"]).is_none());
+        assert_eq!(pick_index(["en_US.UTF-8", "zh_CN"]), 0);
+        assert_eq!(pick_index(["C"]), 0);
+        let idx = pick_index(["zh_CN.UTF-8", "zh_CN", "zh", "C"]);
+        assert_eq!(built()[idx - 1].catalog.lang, "zh_CN");
+        assert_eq!(pick_index(["zh_TW.UTF-8", "zh_TW", "zh", "C"]), 0);
     }
 
     #[test]

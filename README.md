@@ -189,6 +189,10 @@ HOME=/tmp/lanner-demo XDG_CACHE_HOME=/tmp/lanner-demo/.cache XDG_CONFIG_HOME=/tm
 
 `LANG=zh_CN.UTF-8` shows the app in Chinese.
 
+## Community
+
+- [LINUX DO](https://linux.do) — Linux and developer community.
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).

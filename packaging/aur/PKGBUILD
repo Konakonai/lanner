@@ -1,8 +1,8 @@
 # Maintainer: Konakonai <215785833+Konakonai@users.noreply.github.com>
 pkgname=lanner
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc='See what your AI coding agents cost and how fast they answer'
+pkgdesc='See what your AI coding agents work is worth and how fast they answer'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Konakonai/lanner'
 license=('GPL-3.0-or-later')
@@ -17,7 +17,7 @@ makedepends=(
   'pkgconf'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('483137d547bd48e552e77329ced998d2817d0060346237c4ba702af9117bce2a')
+sha256sums=('9fd15d4f6c90fc5df5ec65560be72be11e283073246daab0d752c7be7058238d')
 
 prepare() {
   cd "$pkgname-$pkgver"

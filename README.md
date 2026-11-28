@@ -1,5 +1,7 @@
 # Lanner
 
+English | [简体中文](README.zh-CN.md)
+
 See what your AI coding agents' work is worth, how fast they answer, and how much of your plan
 limits is left.
 

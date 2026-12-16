@@ -19,7 +19,7 @@ jobs:
     name: Build x86_64 Flatpak bundle
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-49
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
       options: --privileged
 
     outputs:
@@ -40,19 +40,19 @@ jobs:
         with:
           ref: ${{ steps.tag.outputs.name }}
 
-      - name: Ensure Flatpak manifest is present
+      # The container image above fixes the GNOME runtime, so the manifest
+      # comes from this workflow's commit, not from the tag being built.
+      - name: Use the Flatpak manifest from this workflow's commit
         run: |
-          if [ ! -f packaging/flatpak/io.github.konakonai.Lanner.yml ]; then
-            git config --global --add safe.directory "$GITHUB_WORKSPACE"
-            git fetch origin main --depth=1
-            git checkout FETCH_HEAD -- packaging/flatpak/io.github.konakonai.Lanner.yml
-          fi
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git fetch origin "$GITHUB_SHA" --depth=1
+          git checkout FETCH_HEAD -- packaging/flatpak/io.github.konakonai.Lanner.yml
 
       - name: Install Rust SDK extension and vendor crates
         run: |
           flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-          flatpak install --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//25.08
-          CARGO_BIN="$(find /var/lib/flatpak /root/.local/share/flatpak -path '*rust-stable*25.08*/files/bin/cargo' -type f 2>/dev/null | head -n 1)"
+          flatpak install --noninteractive flathub org.freedesktop.Sdk.Extension.rust-stable//26.08
+          CARGO_BIN="$(find /var/lib/flatpak /root/.local/share/flatpak -path '*rust-stable*26.08*/files/bin/cargo' -type f 2>/dev/null | head -n 1)"
           test -x "$CARGO_BIN"
           RUST_BIN="$(dirname "$CARGO_BIN")"
           mkdir -p .cargo

@@ -77,6 +77,11 @@
   </supports>
 
   <releases>
+    <release version="0.2.1" date="2026-12-16">
+      <description>
+        <p>Antigravity requests are counted under the model that actually answered each one, so per-model counts, speed and API value stay right when Antigravity switches model variants within a conversation.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-11-28">
       <description>
         <p>Subscription plan comparison, optional online limit checks for Claude and Codex, Simplified Chinese translation with an in-app language switcher, and UI polish.</p>

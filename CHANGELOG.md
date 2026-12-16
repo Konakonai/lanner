@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1 (2026-12-16)
+
+- Antigravity: each request is counted under the model that actually answered it. Antigravity can
+  route a model tier to another variant (Gemini 4 Neon (High) to `gemini-4-neon-b`) and switch
+  between them request by request; Lanner used to give a whole conversation the model of its first
+  request, which skewed per-model request counts, speed, API value, session model lists and Today.
+- Antigravity requests show their effort (high, xhigh) in the session view.
+- Logs are read again on the first start after the update, so the corrected numbers cover past
+  conversations too.
+
 ## 0.2.0 (2026-11-28)
 
 - "Spend" is now "API value": what the tokens would cost at API prices. On a subscription that is

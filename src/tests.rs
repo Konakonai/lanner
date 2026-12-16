@@ -241,6 +241,100 @@ fn antigravity_reads_wal_databases_on_read_only_mounts() {
     assert_eq!(parsed.unwrap().calls.len(), 1);
 }
 
+/// One request whose usage names `model_enum` and whose model is in gen_metadata row `row`.
+fn antigravity_request(t0: i64, response: &str, model_enum: u64, row: u64) -> Vec<u8> {
+    let usage = [
+        pb_int(1, model_enum),
+        pb_int(2, 1000),
+        pb_int(3, 600),
+        pb_int(5, 20000),
+        pb_int(9, 100),
+        pb_int(10, 500),
+        pb_bytes(11, response.as_bytes()),
+    ]
+    .concat();
+    // Like any protobuf writer, Antigravity leaves out a zero index.
+    let location = if row == 0 { pb_bytes(1, b"trajectory") } else { pb_int(3, row) };
+    [pb_time(1, t0), pb_time(6, t0 + 2000), pb_time(7, t0 + 4000), pb_bytes(9, &usage), pb_bytes(20, &location)].concat()
+}
+
+fn antigravity_gen_row(served: &str, label: &str, requested: Option<&str>) -> Vec<u8> {
+    let mut row = pb_bytes(1, &[pb_bytes(19, served.as_bytes()), pb_bytes(21, label.as_bytes())].concat());
+    if let Some(r) = requested {
+        row.extend(pb_bytes(3, &pb_bytes(28, r.as_bytes())));
+    }
+    row
+}
+
+#[test]
+fn antigravity_takes_the_model_of_each_request() {
+    // Antigravity A/B-routes Neon (High) to gemini-4-neon-b request by request,
+    // and the usage model enum (1532) is the same for both variants.
+    let tmp = Scratch::new("antigravity-switch");
+    let root = tmp.0.join("antigravity");
+    fs::create_dir_all(root.join("conversations")).unwrap();
+    let conv = "6b960000-0000-4000-8000-000000000007";
+    let db = Connection::open(root.join(format!("conversations/{conv}.db"))).unwrap();
+    db.execute_batch(
+        "PRAGMA journal_mode=WAL;
+         CREATE TABLE steps (idx INTEGER PRIMARY KEY, metadata BLOB);
+         CREATE TABLE gen_metadata (idx INTEGER PRIMARY KEY, data BLOB);",
+    )
+    .unwrap();
+    let t0 = ms("2026-12-15T21:34:00.000Z");
+    let min = 60_000;
+    // (minutes after t0, model enum, gen_metadata row); row 9 does not exist.
+    let requests = [(0, 1532, 0), (1, 1532, 1), (2, 1532, 2), (3, 1532, 3), (600, 1532, 4), (601, 1532, 9), (602, 1427, 5)];
+    for (i, (m, model_enum, row)) in requests.into_iter().enumerate() {
+        // Tool steps sit between requests, so step and gen_metadata indexes differ.
+        let step = antigravity_request(t0 + m * min, &format!("resp-{i}"), model_enum, row);
+        db.execute("INSERT INTO steps VALUES (?1, ?2)", params![2 * i as i64 + 1, step]).unwrap();
+    }
+    let high = "Gemini 4 Neon (High)";
+    let rows = [
+        antigravity_gen_row("gemini-4-neon-b", high, None),
+        antigravity_gen_row("gemini-4-neon-b", high, None),
+        antigravity_gen_row("gemini-4-neon", high, None),
+        antigravity_gen_row("gemini-4-neon-b", high, None),
+        antigravity_gen_row("gemini-4-neon", high, None),
+        antigravity_gen_row("gemini-4-carbon", "Gemini 4 Carbon (High)", Some("gemini-4-carbon-high")),
+    ];
+    for (i, row) in rows.into_iter().enumerate() {
+        db.execute("INSERT INTO gen_metadata VALUES (?1, ?2)", params![i as i64, row]).unwrap();
+    }
+    drop(db);
+
+    let p = sources::antigravity::parse(&root.join(format!("conversations/{conv}.db"))).unwrap();
+    let got: Vec<(i64, &str, Option<&str>)> = p.calls.iter().map(|c| ((c.ts - t0) / min, c.model.as_str(), c.effort.as_deref())).collect();
+    let high = Some("high");
+    assert_eq!(
+        got,
+        [
+            (0, "gemini-4-neon-b", high),
+            (1, "gemini-4-neon-b", high),
+            (2, "gemini-4-neon", high),
+            (3, "gemini-4-neon-b", high),
+            (600, "gemini-4-neon", high),
+            (601, "gemini-4-neon", high), // missing row: the nearest request with the same enum
+            (602, "gemini-4-carbon", high),
+        ]
+    );
+
+    let mut loc = Locations::under(&tmp.0);
+    loc.antigravity = vec![root];
+    let mut engine = Engine::open(&loc, &tmp.0.join("cache"));
+    engine.full_scan();
+    let ds = engine.build(&Catalog::open(&tmp.0.join("cache"), &tmp.0.join("config")));
+    let mut by_model: Vec<(String, u64)> =
+        crate::analytics::group_by(&ds.calls, |c| c.model.clone()).into_iter().map(|g| (g.key, g.totals.requests)).collect();
+    by_model.sort();
+    assert_eq!(by_model, [("gemini-4-carbon".into(), 1), ("gemini-4-neon".into(), 3), ("gemini-4-neon-b".into(), 3)]);
+    let sessions = crate::analytics::sessions(&ds, &ds.calls);
+    let mut models = sessions[0].models.clone();
+    models.sort();
+    assert_eq!(models, ["gemini-4-carbon", "gemini-4-neon", "gemini-4-neon-b"]);
+}
+
 #[test]
 fn engine_deduplicates_across_files() {
     let tmp = Scratch::new("engine");

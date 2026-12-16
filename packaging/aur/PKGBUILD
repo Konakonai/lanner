@@ -1,6 +1,6 @@
 # Maintainer: Konakonai <215785833+Konakonai@users.noreply.github.com>
 pkgname=lanner
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc='See what your AI coding agents work is worth and how fast they answer'
 arch=('x86_64' 'aarch64')
@@ -17,7 +17,7 @@ makedepends=(
   'pkgconf'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('9fd15d4f6c90fc5df5ec65560be72be11e283073246daab0d752c7be7058238d')
+sha256sums=('2acd8668cc99b13df36681d74edad324adf7c4d3900cfa8add03cc2eca680d61')
 
 prepare() {
   cd "$pkgname-$pkgver"

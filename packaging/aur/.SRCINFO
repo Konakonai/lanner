@@ -1,6 +1,6 @@
 pkgbase = lanner
 	pkgdesc = See what your AI coding agents work is worth and how fast they answer
-	pkgver = 0.2.0
+	pkgver = 0.2.1
 	pkgrel = 1
 	url = https://github.com/Konakonai/lanner
 	arch = x86_64
@@ -12,7 +12,7 @@ pkgbase = lanner
 	depends = libadwaita>=1.8
 	depends = sqlite
 	depends = hicolor-icon-theme
-	source = lanner-0.2.0.tar.gz::https://github.com/Konakonai/lanner/archive/refs/tags/v0.2.0.tar.gz
-	sha256sums = 9fd15d4f6c90fc5df5ec65560be72be11e283073246daab0d752c7be7058238d
+	source = lanner-0.2.1.tar.gz::https://github.com/Konakonai/lanner/archive/refs/tags/v0.2.1.tar.gz
+	sha256sums = 2acd8668cc99b13df36681d74edad324adf7c4d3900cfa8add03cc2eca680d61
 
 pkgname = lanner

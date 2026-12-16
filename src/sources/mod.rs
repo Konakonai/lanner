@@ -19,7 +19,7 @@ use std::time::UNIX_EPOCH;
 use crate::model::FileParse;
 
 /// Bump when any parser changes, so cached parses are rebuilt.
-pub const PARSER_VERSION: u32 = 11;
+pub const PARSER_VERSION: u32 = 12;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum Source {

@@ -10,11 +10,20 @@
 //! 9  usage                 { 1 model enum, 2 input (uncached), 3 output (= 9 + 10),
 //!                            4 cache write, 5 cache read, 9 thinking, 10 visible,
 //!                            11 response id }
-//! 20 location              { 3 gen_metadata idx }
+//! 20 location              { 3 gen_metadata idx, absent (0) on the first request }
 //! ```
 //!
-//! `gen_metadata.data` names the model: field 1.19 is the served model and
-//! 3.28 the requested one, which carries the effort suffix (`gemini-4-neon-high`).
+//! `gen_metadata` has one row per model request. Field 1.19 of its `data` is
+//! the model that actually answered, 1.21 the picker label (`Gemini 4 Neon
+//! (High)`), and 3.28 the requested id with its effort suffix
+//! (`gemini-4-neon-high`), though only the latest row keeps 3.28.
+//!
+//! The served model can change from one request to the next in the same
+//! conversation (Antigravity A/B-routes a tier to variants such as
+//! `gemini-4-neon-b`), while the usage model enum stays the same for all of
+//! them. So every request takes its model from its own gen_metadata row.
+//! Context summary steps have usage but no row of their own; their field 20.3
+//! points at the next request's row, the nearest one in time.
 //!
 //! Antigravity only timestamps the first *visible* token, after thinking. The
 //! visible phase gives the decode rate, which also estimates how long the
@@ -23,7 +32,7 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+use rusqlite::{Connection, OpenFlags};
 
 use super::proto::{self, Field};
 use super::{clamp_ms, file_stem};
@@ -54,11 +63,14 @@ fn parse_step(b: &[u8]) -> Option<Step> {
                 7 => finished = proto::timestamp_ms(d),
                 9 => usage = Some(d),
                 20 => {
+                    // Protobuf leaves out a zero, so the first request has no field 3.
+                    let mut gi = 0;
                     proto::walk(d, |n, v| {
                         if let (3, Field::Varint(x)) = (n, v) {
-                            gen_idx = Some(x as i64);
+                            gi = x as i64;
                         }
                     });
+                    gen_idx = Some(gi);
                 }
                 _ => {}
             }
@@ -98,28 +110,42 @@ fn parse_step(b: &[u8]) -> Option<Step> {
     Some(Step { created: created?, viewable, finished, model_enum, gen_idx, tokens: t, visible, response_id })
 }
 
-/// (served model, effort) from a gen_metadata blob.
-fn model_name(b: &[u8]) -> Option<(String, Option<String>)> {
-    let served = proto::bytes(b, 1).and_then(|d| proto::bytes(d, 19)).and_then(|s| std::str::from_utf8(s).ok());
-    let requested = proto::bytes(b, 3).and_then(|d| proto::bytes(d, 28)).and_then(|s| std::str::from_utf8(s).ok());
-    let clean = |s: &str| {
-        let s = s.trim();
+/// Model name and effort.
+type Name = (String, Option<String>);
+
+/// What one gen_metadata row says about its request.
+struct GenRow {
+    /// The model that answered, with the effort.
+    served: Option<Name>,
+    /// The requested id split into model and effort, for rows that lack a served model.
+    requested: Option<Name>,
+}
+
+fn gen_row(b: &[u8]) -> GenRow {
+    let text = |d: Option<&[u8]>, n: u32| {
+        let s = std::str::from_utf8(proto::bytes(d?, n)?).ok()?.trim();
         (!s.is_empty() && s.len() < 120).then(|| s.to_string())
     };
-    let served = served.and_then(clean);
-    let requested = requested.and_then(clean);
-    match (served, requested) {
-        (Some(s), Some(r)) => {
-            let effort = r.strip_prefix(&s).and_then(|rest| rest.strip_prefix('-')).map(str::to_string);
-            Some((s, effort.filter(|e| is_effort(e))))
-        }
-        (Some(s), None) => Some((s, None)),
-        (None, Some(r)) => {
-            let (base, effort) = split_effort(&r);
-            Some((base, effort))
-        }
-        (None, None) => None,
+    let one = proto::bytes(b, 1);
+    let served = text(one, 19);
+    let label_effort = text(one, 21).as_deref().and_then(effort_of_label);
+    let requested = text(proto::bytes(b, 3), 28);
+    let effort =
+        served.as_deref().zip(requested.as_deref()).and_then(|(s, r)| r.strip_prefix(s)?.strip_prefix('-').filter(|e| is_effort(e)));
+    let effort = effort.map(str::to_string).or_else(|| label_effort.clone());
+    GenRow {
+        served: served.map(|s| (s, effort)),
+        requested: requested.map(|r| {
+            let (base, e) = split_effort(&r);
+            (base, e.or(label_effort))
+        }),
     }
+}
+
+/// `Gemini 4 Neon (XHigh)` -> `xhigh`.
+fn effort_of_label(label: &str) -> Option<String> {
+    let inner = label.strip_suffix(')')?.rsplit_once('(')?.1.trim().to_ascii_lowercase();
+    is_effort(&inner).then_some(inner)
 }
 
 fn is_effort(s: &str) -> bool {
@@ -133,6 +159,34 @@ fn split_effort(name: &str) -> (String, Option<String>) {
         return (base.to_string(), Some(last.to_string()));
     }
     (name.to_string(), None)
+}
+
+/// The model of each step, from the gen_metadata row it points at.
+///
+/// A step whose row is missing or names no served model takes the model of
+/// the nearest step with the same enum, earlier ones first, and failing that
+/// the id its own row requested.
+fn resolve_models(steps: &[(i64, Step)], rows: &HashMap<i64, GenRow>) -> Vec<Option<Name>> {
+    let row = |s: &Step| s.gen_idx.and_then(|i| rows.get(&i));
+    let mut names: Vec<Option<Name>> = steps.iter().map(|(_, s)| row(s).and_then(|r| r.served.clone())).collect();
+    for order in [(0..steps.len()).collect::<Vec<_>>(), (0..steps.len()).rev().collect()] {
+        let mut near: HashMap<u64, Name> = HashMap::new();
+        for i in order {
+            let e = steps[i].1.model_enum;
+            match &names[i] {
+                Some(n) => {
+                    near.insert(e, n.clone());
+                }
+                None => names[i] = near.get(&e).cloned(),
+            }
+        }
+    }
+    for (n, (_, s)) in names.iter_mut().zip(steps) {
+        if n.is_none() {
+            *n = row(s).and_then(|r| r.requested.clone());
+        }
+    }
+    names
 }
 
 pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
@@ -153,35 +207,32 @@ pub fn parse(path: &Path) -> anyhow::Result<FileParse> {
         }
     }
 
-    // Resolve each model enum through one gen_metadata row; the blobs embed
-    // whole prompts, so read as few as possible.
-    let mut names: HashMap<u64, (String, Option<String>)> = HashMap::new();
+    // Rows are small (a few KB) apart from the latest, which embeds the prompt.
+    let mut rows: HashMap<i64, GenRow> = HashMap::new();
     {
-        let mut stmt = db.prepare("SELECT data FROM gen_metadata WHERE idx = ?1")?;
-        let mut tried: HashMap<u64, u8> = HashMap::new();
-        for (_, s) in &steps {
-            if names.contains_key(&s.model_enum) {
-                continue;
-            }
-            let Some(gi) = s.gen_idx else { continue };
-            // Some steps point at gen_metadata rows that no longer exist.
-            let attempts = tried.entry(s.model_enum).or_insert(0);
-            if *attempts >= 24 {
-                continue;
-            }
-            *attempts += 1;
-            let blob: Option<Vec<u8>> = stmt.query_row([gi], |r| r.get(0)).optional()?.flatten();
-            if let Some(n) = blob.as_deref().and_then(model_name) {
-                names.insert(s.model_enum, n);
+        let mut stmt = db.prepare("SELECT idx, data FROM gen_metadata")?;
+        let mut q = stmt.query([])?;
+        while let Some(row) = q.next()? {
+            if let Ok(blob) = row.get_ref(1)?.as_blob() {
+                rows.insert(row.get(0)?, gen_row(blob));
             }
         }
     }
+    let names = resolve_models(&steps, &rows);
 
-    let mut out = FileParse { model_names: names.iter().map(|(e, (m, _))| (placeholder(*e), m.clone())).collect(), ..Default::default() };
+    // The model enum is shared by A/B variants, so a placeholder can only be
+    // guessed: take the model that served it last here.
+    let mut latest: HashMap<u64, &str> = HashMap::new();
+    for ((_, s), n) in steps.iter().zip(&names) {
+        if let Some((m, _)) = n {
+            latest.insert(s.model_enum, m);
+        }
+    }
+    let mut out = FileParse { model_names: latest.iter().map(|(e, m)| (placeholder(*e), m.to_string())).collect(), ..Default::default() };
     let mut by_response: HashMap<String, usize> = HashMap::new();
-    for (idx, s) in steps {
+    for ((idx, s), name) in steps.into_iter().zip(names) {
         // Unresolved enums get a placeholder that `ingest` maps using other conversations.
-        let (model, effort) = names.get(&s.model_enum).cloned().unwrap_or_else(|| (placeholder(s.model_enum), None));
+        let (model, effort) = name.unwrap_or_else(|| (placeholder(s.model_enum), None));
         let duration = s.finished.and_then(|f| clamp_ms(f - s.created));
         let mut ttft = None;
         let mut decode = None;
